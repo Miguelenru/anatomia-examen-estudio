@@ -17,6 +17,7 @@ async function run() {
     const cards = page.locator("#anatomy-card-list .q-card");
     await cards.first().waitFor();
     const countA = await cards.count();
+    if (countA !== 29) throw new Error(`${label}: expected 29 anatomy cards, got ${countA}`);
     results.push(`${label} anatomía: ${countA} tarjetas`);
 
     const firstReveal = cards.first().locator("[data-reveal]");
@@ -37,7 +38,9 @@ async function run() {
     await page.goto(`${BASE}/#espalda`, { waitUntil: "networkidle" });
     const pcards = page.locator("#protocol-card-list .q-card");
     await pcards.first().waitFor();
-    results.push(`${label} protocolo: ${await pcards.count()} fichas`);
+    const countP = await pcards.count();
+    if (countP !== 34) throw new Error(`${label}: expected 34 protocol fichas, got ${countP}`);
+    results.push(`${label} protocolo: ${countP} fichas`);
 
     await page.locator("#tab-anatomia").click();
     await page.waitForTimeout(100);
