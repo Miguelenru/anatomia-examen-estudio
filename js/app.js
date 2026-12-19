@@ -1,0 +1,369 @@
+import { ANATOMY_QUESTIONS, ANATOMY_SECTIONS } from "./anatomy-data.js";
+import { PROTOCOL_CARDS } from "./protocol-data.js";
+
+const STORAGE = {
+  anatomyMastery: "anatomia-examen-mastery",
+  protocolMastery: "anatomia-protocolo-mastery",
+  anatomyOrder: "anatomia-examen-order",
+  protocolOrder: "anatomia-protocolo-order",
+};
+
+const TABS = { anatomia: "anatomia", espalda: "espalda" };
+
+let state = {
+  tab: TABS.anatomia,
+  anatomy: {
+    sectionFilter: "all",
+    reviewOnly: false,
+    showAllSymbols: false,
+    order: ANATOMY_QUESTIONS.map((q) => q.id),
+    revealed: new Set(),
+    hintLevel: {},
+    mastery: loadJson(STORAGE.anatomyMastery, {}),
+  },
+  protocol: {
+    reviewOnly: false,
+    order: PROTOCOL_CARDS.map((c) => c.id),
+    revealed: new Set(),
+    hintLevel: {},
+    mastery: loadJson(STORAGE.protocolMastery, {}),
+  },
+};
+
+function loadJson(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveMastery(kind) {
+  const key = kind === "anatomy" ? STORAGE.anatomyMastery : STORAGE.protocolMastery;
+  const data = kind === "anatomy" ? state.anatomy.mastery : state.protocol.mastery;
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function loadSavedOrder() {
+  const a = loadJson(STORAGE.anatomyOrder, null);
+  const p = loadJson(STORAGE.protocolOrder, null);
+  if (a && Array.isArray(a)) {
+    const ids = new Set(ANATOMY_QUESTIONS.map((q) => q.id));
+    state.anatomy.order = a.filter((id) => ids.has(id));
+    ANATOMY_QUESTIONS.forEach((q) => {
+      if (!state.anatomy.order.includes(q.id)) state.anatomy.order.push(q.id);
+    });
+  }
+  if (p && Array.isArray(p)) {
+    const ids = new Set(PROTOCOL_CARDS.map((c) => c.id));
+    state.protocol.order = p.filter((id) => ids.has(id));
+    PROTOCOL_CARDS.forEach((c) => {
+      if (!state.protocol.order.includes(c.id)) state.protocol.order.push(c.id);
+    });
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function sectionLabel(id) {
+  return ANATOMY_SECTIONS.find((s) => s.id === id)?.label ?? id;
+}
+
+function getTabFromHash() {
+  const h = (location.hash || "#anatomia").replace("#", "");
+  return h === TABS.espalda ? TABS.espalda : TABS.anatomia;
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  location.hash = tab;
+  document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
+    btn.setAttribute("aria-selected", btn.dataset.tabBtn === tab ? "true" : "false");
+  });
+  document.getElementById("panel-anatomia").hidden = tab !== TABS.anatomia;
+  document.getElementById("panel-espalda").hidden = tab !== TABS.espalda;
+  render();
+}
+
+function hintCycle(levels, id, bucket) {
+  const cur = bucket.hintLevel[id] || 0;
+  const next = cur >= 2 ? 0 : cur + 1;
+  bucket.hintLevel[id] = next;
+  return next;
+}
+
+function renderAnatomyProgress() {
+  const total = ANATOMY_QUESTIONS.length;
+  const known = Object.values(state.anatomy.mastery).filter((v) => v === "known").length;
+  const el = document.getElementById("anatomy-progress-fill");
+  const lbl = document.getElementById("anatomy-progress-label");
+  if (el) el.style.width = `${total ? (known / total) * 100 : 0}%`;
+  if (lbl) lbl.textContent = `${known} / ${total} dominadas`;
+}
+
+function renderProtocolProgress() {
+  const total = PROTOCOL_CARDS.length;
+  const known = Object.values(state.protocol.mastery).filter((v) => v === "known").length;
+  const el = document.getElementById("protocol-progress-fill");
+  const lbl = document.getElementById("protocol-progress-label");
+  if (el) el.style.width = `${total ? (known / total) * 100 : 0}%`;
+  if (lbl) lbl.textContent = `${known} / ${total} dominadas`;
+}
+
+function renderAnatomy() {
+  const root = document.getElementById("anatomy-card-list");
+  if (!root) return;
+  const byId = Object.fromEntries(ANATOMY_QUESTIONS.map((q) => [q.id, q]));
+  const pills = document.getElementById("anatomy-section-pills");
+  if (pills && !pills.dataset.built) {
+    pills.innerHTML = `<button type="button" class="pill active" data-section="all">Todas</button>${ANATOMY_SECTIONS.map(
+      (s) => `<button type="button" class="pill" data-section="${s.id}">${s.label}</button>`
+    ).join("")}`;
+    pills.dataset.built = "1";
+  }
+  pills?.querySelectorAll(".pill").forEach((p) => {
+    p.classList.toggle("active", p.dataset.section === state.anatomy.sectionFilter);
+  });
+
+  const symToggle = document.getElementById("btn-symbols");
+  if (symToggle) symToggle.setAttribute("aria-pressed", state.anatomy.showAllSymbols ? "true" : "false");
+
+  const reviewToggle = document.getElementById("btn-review-only");
+  if (reviewToggle) reviewToggle.setAttribute("aria-pressed", state.anatomy.reviewOnly ? "true" : "false");
+
+  root.innerHTML = "";
+  let n = 0;
+  state.anatomy.order.forEach((id) => {
+    const q = byId[id];
+    if (!q) return;
+    if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return;
+    const mastery = state.anatomy.mastery[id] || "";
+    if (state.anatomy.reviewOnly && mastery !== "review") return;
+
+    n++;
+    const revealed = state.anatomy.revealed.has(id);
+    const hint = state.anatomy.hintLevel[id] || 0;
+    const showHint = state.anatomy.showAllSymbols ? Math.max(hint, 1) : hint;
+
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.dataset.id = id;
+    if (mastery) card.dataset.mastery = mastery;
+
+    card.innerHTML = `
+      <div class="q-card-header">
+        <span class="section-tag">${sectionLabel(q.section)}</span>
+        <span class="q-num">${n}</span>
+        <h2 class="q-title">${q.title}</h2>
+        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
+      </div>
+      <div class="hint-panel ${showHint > 0 ? "visible" : ""}" data-hint-panel>
+        ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
+        ${showHint >= 2 ? `<div class="hint-text"><span class="k">TRUCO</span>${q.hintText}</div>` : ""}
+      </div>
+      <div class="q-body">
+        <div class="answer-box ${revealed ? "" : "collapsed"}" data-answer-box>
+          ${revealed ? "" : "Toca aquí o usa el botón · respuesta oculta"}
+          <div class="answer-content">${q.answerHtml}</div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-reveal" data-reveal>${revealed ? "Ocultar" : "Mostrar respuesta"}</button>
+          <div class="mastery-btns">
+            <button type="button" class="btn ${mastery === "known" ? "known" : ""}" data-mastery="known">✅ Lo sé</button>
+            <button type="button" class="btn ${mastery === "review" ? "review" : ""}" data-mastery="review">🔁 Repasar</button>
+          </div>
+        </div>
+      </div>`;
+    root.appendChild(card);
+  });
+
+  if (n === 0) {
+    root.innerHTML = `<p class="empty-state">No hay tarjetas con este filtro. Prueba «Todas» o desactiva «Solo repasar».</p>`;
+  }
+  renderAnatomyProgress();
+}
+
+function renderProtocol() {
+  const root = document.getElementById("protocol-card-list");
+  if (!root) return;
+  const byId = Object.fromEntries(PROTOCOL_CARDS.map((c) => [c.id, c]));
+
+  const reviewToggle = document.getElementById("btn-protocol-review");
+  if (reviewToggle) reviewToggle.setAttribute("aria-pressed", state.protocol.reviewOnly ? "true" : "false");
+
+  root.innerHTML = "";
+  let n = 0;
+  state.protocol.order.forEach((id) => {
+    const c = byId[id];
+    if (!c) return;
+    const mastery = state.protocol.mastery[id] || "";
+    if (state.protocol.reviewOnly && mastery !== "review") return;
+    n++;
+
+    const revealed = state.protocol.revealed.has(id);
+    const hint = state.protocol.hintLevel[id] || 0;
+
+    const fichaLine = c.ficha ? `<span class="ficha-tag">${c.ficha}</span> ` : "";
+
+    const card = document.createElement("article");
+    card.className = "q-card protocol-card";
+    card.dataset.id = id;
+    if (mastery) card.dataset.mastery = mastery;
+
+    card.innerHTML = `
+      <div class="q-card-header">
+        <span class="section-tag">Paso ${c.protocolNum}</span>
+        <span class="q-num">${n}</span>
+        <h2 class="q-title">${fichaLine}${c.title}</h2>
+        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
+      </div>
+      <div class="hint-panel ${hint > 0 ? "visible" : ""}" data-hint-panel>
+        ${hint >= 1 ? `<div class="hint-icons">${c.hintIcon}</div>` : ""}
+        ${hint >= 2 ? `<div class="hint-text"><span class="k">PISTA</span>${c.hintClue}</div>` : ""}
+      </div>
+      <div class="q-body">
+        <div class="ficha-box ${revealed ? "" : "collapsed"}" data-ficha-box>
+          ${
+            revealed
+              ? `<div class="protocol-ficha">
+                  <div class="side-reveal ${c.sideClass}">${c.sideHtml}</div>
+                  ${c.bodyHtml}
+                </div>`
+              : "Escribe la ficha en el cuaderno · detalles ocultos"
+          }
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-reveal" data-reveal>${revealed ? "Ocultar ficha" : "Mostrar ficha"}</button>
+          <div class="mastery-btns">
+            <button type="button" class="btn ${mastery === "known" ? "known" : ""}" data-mastery="known">✅ Lo sé</button>
+            <button type="button" class="btn ${mastery === "review" ? "review" : ""}" data-mastery="review">🔁 Repasar</button>
+          </div>
+        </div>
+      </div>`;
+    root.appendChild(card);
+  });
+
+  if (n === 0) {
+    root.innerHTML = `<p class="empty-state">No hay fichas con «Solo repasar». Marca algunas con 🔁 o desactiva el filtro.</p>`;
+  }
+  renderProtocolProgress();
+}
+
+function render() {
+  if (state.tab === TABS.anatomia) renderAnatomy();
+  else renderProtocol();
+}
+
+function bindEvents() {
+  document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => setTab(btn.dataset.tabBtn));
+  });
+
+  window.addEventListener("hashchange", () => setTab(getTabFromHash()));
+
+  document.getElementById("panel-anatomia")?.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-section]");
+    if (t?.dataset.section) {
+      state.anatomy.sectionFilter = t.dataset.section;
+      renderAnatomy();
+      return;
+    }
+    handleCardClick(e, "anatomy");
+  });
+
+  document.getElementById("panel-espalda")?.addEventListener("click", (e) => {
+    handleCardClick(e, "protocol");
+  });
+
+  document.getElementById("anatomy-toolbar")?.addEventListener("click", (e) => {
+    const id = e.target.id;
+    if (id === "btn-hide-all-a") {
+      state.anatomy.revealed.clear();
+      renderAnatomy();
+    } else if (id === "btn-show-all-a") {
+      ANATOMY_QUESTIONS.forEach((q) => state.anatomy.revealed.add(q.id));
+      renderAnatomy();
+    } else if (id === "btn-shuffle-a") {
+      state.anatomy.order = shuffle(state.anatomy.order);
+      localStorage.setItem(STORAGE.anatomyOrder, JSON.stringify(state.anatomy.order));
+      renderAnatomy();
+    } else if (id === "btn-reset-order-a") {
+      state.anatomy.order = ANATOMY_QUESTIONS.map((q) => q.id);
+      localStorage.removeItem(STORAGE.anatomyOrder);
+      renderAnatomy();
+    } else if (id === "btn-symbols") {
+      state.anatomy.showAllSymbols = !state.anatomy.showAllSymbols;
+      renderAnatomy();
+    } else if (id === "btn-review-only") {
+      state.anatomy.reviewOnly = !state.anatomy.reviewOnly;
+      renderAnatomy();
+    }
+  });
+
+  document.getElementById("protocol-toolbar")?.addEventListener("click", (e) => {
+    const id = e.target.id;
+    if (id === "btn-hide-all-p") {
+      state.protocol.revealed.clear();
+      renderProtocol();
+    } else if (id === "btn-show-all-p") {
+      PROTOCOL_CARDS.forEach((c) => state.protocol.revealed.add(c.id));
+      renderProtocol();
+    } else if (id === "btn-shuffle-p") {
+      state.protocol.order = shuffle(state.protocol.order);
+      localStorage.setItem(STORAGE.protocolOrder, JSON.stringify(state.protocol.order));
+      renderProtocol();
+    } else if (id === "btn-reset-order-p") {
+      state.protocol.order = PROTOCOL_CARDS.map((c) => c.id);
+      localStorage.removeItem(STORAGE.protocolOrder);
+      renderProtocol();
+    } else if (id === "btn-protocol-review") {
+      state.protocol.reviewOnly = !state.protocol.reviewOnly;
+      renderProtocol();
+    }
+  });
+}
+
+function handleCardClick(e, kind) {
+  const card = e.target.closest(".q-card");
+  if (!card) return;
+  const id = card.dataset.id;
+  const bucket = kind === "anatomy" ? state.anatomy : state.protocol;
+
+  if (e.target.closest("[data-hint]")) {
+    hintCycle(3, id, bucket);
+    render();
+    return;
+  }
+
+  if (e.target.closest("[data-mastery]")) {
+    const val = e.target.closest("[data-mastery]").dataset.mastery;
+    bucket.mastery[id] = bucket.mastery[id] === val ? "" : val;
+    saveMastery(kind);
+    render();
+    return;
+  }
+
+  if (e.target.closest("[data-reveal]") || e.target.closest("[data-answer-box]") || e.target.closest("[data-ficha-box]")) {
+    if (e.target.closest("[data-reveal]") || (kind === "anatomy" && e.target.closest(".answer-box.collapsed")) || (kind === "protocol" && e.target.closest(".ficha-box.collapsed"))) {
+      if (bucket.revealed.has(id)) bucket.revealed.delete(id);
+      else bucket.revealed.add(id);
+      render();
+    }
+  }
+}
+
+function init() {
+  loadSavedOrder();
+  bindEvents();
+  setTab(getTabFromHash());
+}
+
+init();
