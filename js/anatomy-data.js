@@ -314,7 +314,7 @@ export const ANATOMY_QUESTIONS = [
 <li>Mediopié o tarso anterior: cuboides, escafoides y 3 cuñas.</li>
 <li>Antepié: 5 metatarsianos y 14 falanges.</li>
 </ul>`,
-    hintIcon: "⬜💀 🔮👄 · 🪣 🤿 🍰 · ♾️🦶 ⚔️",
+    hintIcon: "⬜💀 🔮👄 · 🪣 🧑‍🚀 🍰 · ♾️🦶 ⚔️",
     hintText:
       "Atrás (cal + cráneo · astro + tragar) · Medio (cubo · escafandra · 3 dulces) · Delante (Meta-pie 5 · ejército 14)",
   },
