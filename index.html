@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Estudio · Anatomía y protocolo de espalda · Quiromasaje</title>
+    <meta
+      name="description"
+      content="Repaso interactivo del examen de anatomía y del protocolo de espalda para quiromasaje. Escribe en el cuaderno y revela las respuestas."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/protocol-diagrams.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#c62828" />
+        </marker>
+        <marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#8a8f99" />
+        </marker>
+        <marker id="ahn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#1f3a68" />
+        </marker>
+        <marker id="ahs" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M10,0 L0,5 L10,10 Z" fill="#1f3a68" />
+        </marker>
+      </defs>
+    </svg>
+
+    <header class="site-header">
+      <div class="brand">BioBienestar · <span>Quiromasaje</span></div>
+      <h1>Estudio para el examen</h1>
+      <p class="meta">
+        Anatomía · Protocolo de espalda ·
+        <a class="live-link" href="https://miguelenru.github.io/anatomia-examen-estudio/">Versión en línea</a>
+      </p>
+      <nav class="tab-nav" role="tablist" aria-label="Secciones de estudio">
+        <button type="button" role="tab" data-tab-btn="anatomia" aria-selected="true" id="tab-anatomia">
+          Anatomía
+        </button>
+        <button type="button" role="tab" data-tab-btn="espalda" aria-selected="false" id="tab-espalda">
+          Protocolo de espalda
+        </button>
+      </nav>
+    </header>
+
+    <div id="panel-anatomia" class="tab-panel" role="tabpanel" aria-labelledby="tab-anatomia">
+      <div class="toolbar" id="anatomy-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="btn-hide-all-a">Ocultar todas</button>
+          <button type="button" class="btn btn-primary" id="btn-show-all-a">Mostrar todas</button>
+          <button type="button" class="btn" id="btn-shuffle-a">Barajar</button>
+          <button type="button" class="btn" id="btn-reset-order-a">Orden original</button>
+        </div>
+        <span class="toolbar-divider"></span>
+        <div class="toolbar-group" id="anatomy-section-pills"></div>
+        <span class="toolbar-divider"></span>
+        <button type="button" class="btn btn-toggle" id="btn-symbols" aria-pressed="false">Mostrar simbolitos</button>
+        <button type="button" class="btn btn-toggle" id="btn-review-only" aria-pressed="false">Solo repasar</button>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progreso</span><span id="anatomy-progress-label">0 / 0</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="anatomy-progress-fill"></div></div>
+        </div>
+      </div>
+      <main>
+        <p class="intro">
+          <strong>Modo cuaderno:</strong> las respuestas están ocultas. Escribe en tu libreta, luego pulsa
+          <strong>Mostrar respuesta</strong> o toca el recuadro. Usa <strong>💡</strong> para iconos y trucos sin ver la
+          respuesta completa. Los trucos son ayudas de memoria, no texto literal del manual.
+        </p>
+        <div class="card-list" id="anatomy-card-list"></div>
+      </main>
+    </div>
+
+    <div id="panel-espalda" class="tab-panel" role="tabpanel" aria-labelledby="tab-espalda" hidden>
+      <div class="toolbar" id="protocol-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="btn-hide-all-p">Ocultar todas</button>
+          <button type="button" class="btn btn-primary" id="btn-show-all-p">Mostrar todas</button>
+          <button type="button" class="btn" id="btn-shuffle-p">Barajar</button>
+          <button type="button" class="btn" id="btn-reset-order-p">Orden del protocolo</button>
+        </div>
+        <span class="toolbar-divider"></span>
+        <button type="button" class="btn btn-toggle" id="btn-protocol-review" aria-pressed="false">Solo repasar</button>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progreso</span><span id="protocol-progress-label">0 / 0</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="protocol-progress-fill"></div></div>
+        </div>
+      </div>
+      <main>
+        <p class="intro">
+          <strong>35 fichas</strong> en el orden del protocolo (libro pp. 8–9, cliente en decúbito prono).
+          <strong>SP</strong> = solo paravertebral · <strong>EC</strong> = esquema completo · <strong>C</strong> = circular.
+          No se indica izquierda/derecha del masajista: solo si hay <strong>cambio de lado</strong> (cuello o brazos).
+        </p>
+        <div class="card-list" id="protocol-card-list"></div>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Uso personal · Biobienestar Quiromasaje · Diciembre 2026
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
