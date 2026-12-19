@@ -314,9 +314,9 @@ export const ANATOMY_QUESTIONS = [
 <li>Mediopié o tarso anterior: cuboides, escafoides y 3 cuñas.</li>
 <li>Antepié: 5 metatarsianos y 14 falanges.</li>
 </ul>`,
-    hintIcon: "⬜💀 🔮👄 · 🪣 🧑‍🚀 🍰 · ♾️🦶 ⚔️",
+    hintIcon: "⬜💀 🍑👄 · 🪣 🧑‍🚀 🍰 · ♾️🦶 ⚔️",
     hintText:
-      "Atrás (cal + cráneo · astro + tragar) · Medio (cubo · escafandra · 3 dulces) · Delante (Meta-pie 5 · ejército 14)",
+      "Atrás (cal + cráneo · ass + trágalo) · Medio (cubo · escafandra · 3 dulces) · Delante (Meta-pie 5 · ejército 14)",
   },
   {
     id: "a29",
@@ -336,6 +336,6 @@ export const ANATOMY_QUESTIONS = [
 <p>El manual describe de qué se compone cada movimiento. No nombra un hueso que «haga» la inversión o la eversión.</p>`,
     hintIcon: "🦶 📥📤 · 🔄",
     hintText:
-      "Fuera recibe (cal+cráneo + cubo + 4.º-5.º) · Dentro empuja (astro+tragar + escafandra + cuñas + 1.º-3.º) · Cada giro compuesto suma 3 ingredientes",
+      "Fuera recibe (cal+cráneo + cubo + 4.º-5.º) · Dentro empuja (ass+trágalo + escafandra + cuñas + 1.º-3.º) · Cada giro compuesto suma 3 ingredientes",
   },
 ];
