@@ -9,7 +9,7 @@ Aplicación web estática (solo español) para preparar el **examen de anatomía
 | Pestaña | Contenido |
 |--------|-----------|
 | **Anatomía** (`#anatomia`) | Preguntas y respuestas del examen (texto verificado del material del curso) + trucos de memoria progresivos |
-| **Protocolo de espalda** (`#espalda`) | 35 fichas paso a paso con diagramas, esquemas **SP / EC / C** y cambio de lado |
+| **Protocolo de espalda** (`#espalda`) | 34 fichas paso a paso con diagramas, esquemas **SP / EC / C** y cambio de lado |
 
 La pestaña activa se guarda en la URL (`#anatomia` o `#espalda`).
 
@@ -36,6 +36,12 @@ Abre `http://localhost:8080/#anatomia` o `http://localhost:8080/#espalda`.
 ## Regenerar datos del protocolo
 
 Si actualizas la fuente HTML del protocolo:
+
+```bash
+node scripts/extract-protocol.mjs
+```
+
+Por defecto lee `/cursor/stores/bot/protocolo_espalda_unificado.html`. También puedes pasar otra ruta:
 
 ```bash
 node scripts/extract-protocol.mjs ruta/al/protocolo_espalda.html
