@@ -254,6 +254,116 @@ async function assertHeaderButtonsInBounds(page, label) {
 }
 
 /** Count how many deck cards share the same row (by top coordinate). */
+async function assertHideKnownMastery(page, label) {
+  await page.evaluate(() => {
+    localStorage.removeItem("anatomia-examen-mastery");
+    localStorage.removeItem("anatomia-examen-hide-known");
+    localStorage.removeItem("anatomia-protocolo-hide-known");
+  });
+  await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+
+  const hideBtn = page.locator("#btn-hide-known-a");
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "false") {
+    throw new Error(`${label}: hide-known toggle should default to aria-pressed=false`);
+  }
+  const offLabel = (await hideBtn.innerText()).trim();
+  if (!offLabel.includes("Ocultar")) throw new Error(`${label}: default hide label expected Ocultar, got "${offLabel}"`);
+
+  await hideBtn.click();
+  await page.waitForTimeout(150);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: hide-known toggle should be active after click`);
+  }
+  const onLabel = (await hideBtn.innerText()).trim();
+  if (!onLabel.includes("Mostrar") || !onLabel.includes("oculta")) {
+    throw new Error(`${label}: active hide label should mention Mostrar and ocultas, got "${onLabel}"`);
+  }
+
+  let visible = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (visible !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: with hide on but no mastery, expected ${EXPECTED_ANATOMY_CARDS} cards, got ${visible}`);
+  }
+
+  const progressBefore = (await page.locator("#anatomy-progress-label").innerText()).trim();
+  const masteryKnown = (cardSel) => page.locator(`${cardSel} [data-mastery="known"]`).first();
+
+  await masteryKnown('.q-card[data-id="a01"]').click();
+  await page.waitForTimeout(200);
+  visible = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (visible !== EXPECTED_ANATOMY_CARDS - 1) {
+    throw new Error(`${label}: marking Lo sé while hide active should remove card, got ${visible} visible`);
+  }
+  const progressAfter = (await page.locator("#anatomy-progress-label").innerText()).trim();
+  if (progressAfter !== `1 / ${EXPECTED_ANATOMY_CARDS} dominadas`) {
+    throw new Error(`${label}: progress should stay total known count, got "${progressAfter}"`);
+  }
+  if (progressBefore === progressAfter && progressBefore !== `0 / ${EXPECTED_ANATOMY_CARDS} dominadas`) {
+    throw new Error(`${label}: unexpected progress before mark: "${progressBefore}"`);
+  }
+
+  const activeLabel = (await hideBtn.innerText()).trim();
+  if (!activeLabel.includes("1 oculta")) {
+    throw new Error(`${label}: toggle should show 1 oculta, got "${activeLabel}"`);
+  }
+
+  await page.locator('#anatomy-section-pills .pill[data-section="pelvis"]').click();
+  await page.waitForTimeout(150);
+  await masteryKnown('.q-card[data-id="a14"]').click();
+  await page.waitForTimeout(120);
+  await masteryKnown('.q-card[data-id="a15"]').click();
+  await page.waitForTimeout(200);
+
+  const emptyCard = page.locator("#anatomy-card-list .empty-state-card");
+  if ((await emptyCard.count()) !== 1) throw new Error(`${label}: pelvis view all mastered should show empty-state card`);
+  const emptyText = await emptyCard.innerText();
+  if (!emptyText.includes("dominas todas")) throw new Error(`${label}: empty-state missing celebration copy`);
+
+  await emptyCard.locator("[data-show-known='anatomy']").click();
+  await page.waitForTimeout(200);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "false") {
+    throw new Error(`${label}: empty-state restore should turn hide-known off`);
+  }
+  const pelvisCards = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (pelvisCards !== 2) throw new Error(`${label}: pelvis should show 2 cards after restore, got ${pelvisCards}`);
+
+  await hideBtn.click();
+  await page.waitForTimeout(100);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor({ timeout: 5000 }).catch(() => null);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: hide-known preference should persist in localStorage after reload`);
+  }
+
+  await page.locator('#anatomy-section-pills .pill[data-section="all"]').click();
+  await page.waitForTimeout(100);
+  await hideBtn.click();
+  await page.evaluate(() => {
+    localStorage.removeItem("anatomia-examen-mastery");
+    localStorage.removeItem("anatomia-examen-hide-known");
+  });
+
+  await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
+  await page.locator("#protocol-card-list .q-card").first().waitFor();
+  const hideP = page.locator("#btn-hide-known-p");
+  if ((await hideP.count()) !== 1) throw new Error(`${label}: protocol hide-known toggle missing`);
+  await hideP.click();
+  if ((await hideP.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: protocol hide-known toggle failed`);
+  }
+  const firstProtocol = page.locator("#protocol-card-list .q-card").first();
+  const protocolId = await firstProtocol.getAttribute("data-id");
+  await firstProtocol.locator('[data-mastery="known"]').click();
+  await page.waitForTimeout(150);
+  const afterHide = await page.locator(`#protocol-card-list .q-card[data-id="${protocolId}"]`).count();
+  if (afterHide !== 0) throw new Error(`${label}: protocol Lo sé + hide should remove card`);
+  await hideP.click();
+  await page.evaluate(() => localStorage.removeItem("anatomia-protocolo-hide-known"));
+
+  await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+}
+
 async function countDeckColumns(page) {
   return page.evaluate(() => {
     const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
@@ -428,6 +538,11 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await page.locator("#btn-hide-all-a").click();
   await page.waitForTimeout(200);
+
+  if (label === "desktop-1280" || label === "mobile-390") {
+    await assertHideKnownMastery(page, label);
+    results.push(`${label} hide/show «Lo sé» + empty-state OK`);
+  }
 
   if (label === "desktop-1280") {
     await page.evaluate(() => {

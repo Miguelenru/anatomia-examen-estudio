@@ -8,6 +8,8 @@ const STORAGE = {
   protocolMastery: "anatomia-protocolo-mastery",
   anatomyOrder: "anatomia-examen-order",
   protocolOrder: "anatomia-protocolo-order",
+  anatomyHideKnown: "anatomia-examen-hide-known",
+  protocolHideKnown: "anatomia-protocolo-hide-known",
 };
 
 const TABS = { anatomia: "anatomia", espalda: "espalda" };
@@ -19,6 +21,7 @@ let state = {
   anatomy: {
     sectionFilter: "all",
     reviewOnly: false,
+    hideKnown: false,
     showAllSymbols: false,
     order: ANATOMY_QUESTIONS.map((q) => q.id),
     revealed: new Set(),
@@ -27,6 +30,7 @@ let state = {
   },
   protocol: {
     reviewOnly: false,
+    hideKnown: false,
     order: PROTOCOL_CARDS.map((c) => c.id),
     revealed: new Set(),
     hintLevel: {},
@@ -123,18 +127,106 @@ function getAudioPlaybackRate() {
   return Number.isFinite(n) ? n : 1;
 }
 
-/** Visible anatomy card ids in current deck order (respects section + solo repasar filters). */
+function anatomyMatchesViewFilters(id, { includeKnown = true } = {}) {
+  const q = anatomyById[id];
+  if (!q) return false;
+  if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return false;
+  const mastery = state.anatomy.mastery[id] || "";
+  if (state.anatomy.reviewOnly && mastery !== "review") return false;
+  if (!includeKnown && state.anatomy.hideKnown && mastery === "known") return false;
+  return true;
+}
+
+/** Visible anatomy card ids in current deck order (section, repasar, ocultar dominadas). */
 function getVisibleAnatomyIds() {
   const ids = [];
+  state.anatomy.order.forEach((id) => {
+    if (anatomyMatchesViewFilters(id, { includeKnown: false })) ids.push(id);
+  });
+  return ids;
+}
+
+function countAnatomyKnownHiddenInView() {
+  if (!state.anatomy.hideKnown) return 0;
+  let n = 0;
   state.anatomy.order.forEach((id) => {
     const q = anatomyById[id];
     if (!q) return;
     if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return;
     const mastery = state.anatomy.mastery[id] || "";
     if (state.anatomy.reviewOnly && mastery !== "review") return;
-    ids.push(id);
+    if (mastery === "known") n++;
   });
-  return ids;
+  return n;
+}
+
+function countAnatomyVisibleInView(includeKnown = true) {
+  let n = 0;
+  state.anatomy.order.forEach((id) => {
+    if (anatomyMatchesViewFilters(id, { includeKnown })) n++;
+  });
+  return n;
+}
+
+function protocolMatchesViewFilters(id, { includeKnown = true } = {}) {
+  const c = PROTOCOL_CARDS.find((x) => x.id === id);
+  if (!c) return false;
+  const mastery = state.protocol.mastery[id] || "";
+  if (state.protocol.reviewOnly && mastery !== "review") return false;
+  if (!includeKnown && state.protocol.hideKnown && mastery === "known") return false;
+  return true;
+}
+
+function countProtocolKnownHiddenInView() {
+  if (!state.protocol.hideKnown) return 0;
+  let n = 0;
+  state.protocol.order.forEach((id) => {
+    if (!protocolMatchesViewFilters(id, { includeKnown: true })) return;
+    if (state.protocol.mastery[id] === "known") n++;
+  });
+  return n;
+}
+
+function countProtocolVisibleInView(includeKnown = true) {
+  let n = 0;
+  state.protocol.order.forEach((id) => {
+    if (protocolMatchesViewFilters(id, { includeKnown })) n++;
+  });
+  return n;
+}
+
+function saveHideKnown(kind) {
+  const key = kind === "anatomy" ? STORAGE.anatomyHideKnown : STORAGE.protocolHideKnown;
+  const on = kind === "anatomy" ? state.anatomy.hideKnown : state.protocol.hideKnown;
+  if (on) localStorage.setItem(key, "1");
+  else localStorage.removeItem(key);
+}
+
+function loadHideKnownPrefs() {
+  state.anatomy.hideKnown = localStorage.getItem(STORAGE.anatomyHideKnown) === "1";
+  state.protocol.hideKnown = localStorage.getItem(STORAGE.protocolHideKnown) === "1";
+}
+
+function updateHideKnownToggle(kind) {
+  const isAnatomy = kind === "anatomy";
+  const btn = document.getElementById(isAnatomy ? "btn-hide-known-a" : "btn-hide-known-p");
+  if (!btn) return;
+  const hide = isAnatomy ? state.anatomy.hideKnown : state.protocol.hideKnown;
+  const hiddenCount = isAnatomy ? countAnatomyKnownHiddenInView() : countProtocolKnownHiddenInView();
+  btn.setAttribute("aria-pressed", hide ? "true" : "false");
+  if (hide) {
+    const nLabel = hiddenCount === 1 ? "1 oculta" : `${hiddenCount} ocultas`;
+    btn.textContent = `👁️ Mostrar «Lo sé» (${nLabel})`;
+  } else {
+    btn.textContent = "👁️ Ocultar «Lo sé»";
+  }
+}
+
+function masteredEmptyStateHtml(restoreAction) {
+  return `<div class="empty-state-card" role="status">
+    <p>🎉 ¡Ya dominas todas las tarjetas de esta vista!</p>
+    <button type="button" class="btn btn-primary" data-show-known="${restoreAction}">Mostrar «Lo sé»</button>
+  </div>`;
 }
 
 function updateAnatomyAudioUi() {
@@ -274,15 +366,15 @@ function renderAnatomy() {
 
   const reviewToggle = document.getElementById("btn-review-only");
   if (reviewToggle) reviewToggle.setAttribute("aria-pressed", state.anatomy.reviewOnly ? "true" : "false");
+  updateHideKnownToggle("anatomy");
 
   root.innerHTML = "";
   let n = 0;
   state.anatomy.order.forEach((id) => {
     const q = byId[id];
     if (!q) return;
-    if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return;
+    if (!anatomyMatchesViewFilters(id, { includeKnown: false })) return;
     const mastery = state.anatomy.mastery[id] || "";
-    if (state.anatomy.reviewOnly && mastery !== "review") return;
 
     n++;
     const revealed = state.anatomy.revealed.has(id);
@@ -358,7 +450,12 @@ function renderAnatomy() {
   });
 
   if (n === 0) {
-    root.innerHTML = `<p class="empty-state">No hay tarjetas con este filtro. Prueba «Todas» o desactiva «Solo repasar».</p>`;
+    const totalInView = countAnatomyVisibleInView(true);
+    if (state.anatomy.hideKnown && totalInView > 0) {
+      root.innerHTML = masteredEmptyStateHtml("anatomy");
+    } else {
+      root.innerHTML = `<p class="empty-state">No hay tarjetas con este filtro. Prueba «Todas» o desactiva «Solo repasar».</p>`;
+    }
   }
   anatomyAudio.syncProgressiveCardIds(getVisibleAnatomyIds());
   renderAnatomyProgress();
@@ -372,14 +469,15 @@ function renderProtocol() {
 
   const reviewToggle = document.getElementById("btn-protocol-review");
   if (reviewToggle) reviewToggle.setAttribute("aria-pressed", state.protocol.reviewOnly ? "true" : "false");
+  updateHideKnownToggle("protocol");
 
   root.innerHTML = "";
   let n = 0;
   state.protocol.order.forEach((id) => {
     const c = byId[id];
     if (!c) return;
+    if (!protocolMatchesViewFilters(id, { includeKnown: false })) return;
     const mastery = state.protocol.mastery[id] || "";
-    if (state.protocol.reviewOnly && mastery !== "review") return;
     n++;
 
     const revealed = state.protocol.revealed.has(id);
@@ -426,7 +524,12 @@ function renderProtocol() {
   });
 
   if (n === 0) {
-    root.innerHTML = `<p class="empty-state">No hay fichas con «Solo repasar». Marca algunas con 🔁 o desactiva el filtro.</p>`;
+    const totalInView = countProtocolVisibleInView(true);
+    if (state.protocol.hideKnown && totalInView > 0) {
+      root.innerHTML = masteredEmptyStateHtml("protocol");
+    } else {
+      root.innerHTML = `<p class="empty-state">No hay fichas con «Solo repasar». Marca algunas con 🔁 o desactiva el filtro.</p>`;
+    }
   }
   renderProtocolProgress();
 }
@@ -479,7 +582,19 @@ function bindEvents() {
     } else if (id === "btn-review-only") {
       state.anatomy.reviewOnly = !state.anatomy.reviewOnly;
       renderAnatomy();
+    } else if (id === "btn-hide-known-a") {
+      state.anatomy.hideKnown = !state.anatomy.hideKnown;
+      saveHideKnown("anatomy");
+      renderAnatomy();
     }
+  });
+
+  document.getElementById("anatomy-card-list")?.addEventListener("click", (e) => {
+    const restore = e.target.closest("[data-show-known='anatomy']");
+    if (!restore) return;
+    state.anatomy.hideKnown = false;
+    saveHideKnown("anatomy");
+    renderAnatomy();
   });
 
   document.getElementById("anatomy-audio-bar")?.addEventListener("click", (e) => {
@@ -530,7 +645,19 @@ function bindEvents() {
     } else if (id === "btn-protocol-review") {
       state.protocol.reviewOnly = !state.protocol.reviewOnly;
       renderProtocol();
+    } else if (id === "btn-hide-known-p") {
+      state.protocol.hideKnown = !state.protocol.hideKnown;
+      saveHideKnown("protocol");
+      renderProtocol();
     }
+  });
+
+  document.getElementById("protocol-card-list")?.addEventListener("click", (e) => {
+    const restore = e.target.closest("[data-show-known='protocol']");
+    if (!restore) return;
+    state.protocol.hideKnown = false;
+    saveHideKnown("protocol");
+    renderProtocol();
   });
 }
 
@@ -590,6 +717,7 @@ function handleCardClick(e, kind) {
 function init() {
   sanitizeAnatomyPersistedState();
   loadSavedOrder();
+  loadHideKnownPrefs();
   anatomyAudio.onChange(updateAnatomyAudioUi);
   bindEvents();
   setTab(getTabFromHash());
