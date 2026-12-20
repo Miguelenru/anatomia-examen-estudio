@@ -71,30 +71,6 @@
   "qDurationSec": 4.94,
   "aDurationSec": 23.8
  },
- "a10": {
-  "q": "a10_q.mp3",
-  "a": "a10_a.mp3",
-  "qText": "Región cervical, particularidades.",
-  "aText": "C1 atlas no tiene cuerpo vertebral. C2 axis tiene apófisis odontoides. Las espinosas cervicales son irregulares y bífidas y facilitan la extensión del cuello. Las apófisis unciformes limitan la lateralización.",
-  "qDurationSec": 3.76,
-  "aDurationSec": 18.21
- },
- "a11": {
-  "q": "a11_q.mp3",
-  "a": "a11_a.mp3",
-  "qText": "Región dorsal.",
-  "aText": "Compuesta por 12 vértebras.",
-  "qDurationSec": 2.4,
-  "aDurationSec": 3.06
- },
- "a12": {
-  "q": "a12_q.mp3",
-  "a": "a12_a.mp3",
-  "qText": "Nomenclatura de las regiones.",
-  "aText": "C1 a C7 (cervical). D1 a D12 (dorsal, también llamada T1 a T12). L1 a L5 (lumbar). S1 (sacro).",
-  "qDurationSec": 3.24,
-  "aDurationSec": 14.13
- },
  "a13": {
   "q": "a13_q.mp3",
   "a": "a13_a.mp3",
@@ -118,14 +94,6 @@
   "aText": "Hueso plano, fusión de ilion, isquion y pubis. Partes palpables: crestas ilíacas; EIAS, EIAI, EIPS y EIPI; espina púbica; tuberosidad isquiática; cotilo o acetábulo; agujero obturador. Las espinas son EIAS (espina ilíaca anterosuperior), EIAI (anteroinferior), EIPS (posterosuperior) y EIPI (posteroinferior), más la espina púbica.",
   "qDurationSec": 5.28,
   "aDurationSec": 30.35
- },
- "a16": {
-  "q": "a16_q.mp3",
-  "a": "a16_a.mp3",
-  "qText": "El hueso sacro.",
-  "aText": "Hueso triangular, fusión de 5 vértebras. Partes palpables: agujeros sacros anteriores y posteriores, cresta sacra, platillo sacro, promontorio, alerones, carillas auriculares sacras y hiato sacro.",
-  "qDurationSec": 2.38,
-  "aDurationSec": 16.3
  },
  "a17": {
   "q": "a17_q.mp3",
@@ -198,14 +166,6 @@
   "aText": "8 huesos carpianos. primera fila antebraquial: escafoides, semilunar, piramidal y pisiforme. segunda fila metacarpiana: trapecio, trapezoide, hueso grande y hueso ganchoso. 5 metacarpianos, que forman la palma. 14 falanges. Todos los dedos tienen 3, salvo el pulgar, que tiene 2 y tiene 2 huesos sesamoideos.",
   "qDurationSec": 5.46,
   "aDurationSec": 28.63
- },
- "a26": {
-  "q": "a26_q.mp3",
-  "a": "a26_a.mp3",
-  "qText": "¿Quién forma los huesos de la mano? ¿Qué forma los carpianos?",
-  "aText": "Los huesos de la mano son 8 carpianos, 5 metacarpianos y 14 falanges. Los carpianos se reparten en las dos filas de arriba.",
-  "qDurationSec": 5.59,
-  "aDurationSec": 10.89
  },
  "a27": {
   "q": "a27_q.mp3",

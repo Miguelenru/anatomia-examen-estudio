@@ -12,6 +12,8 @@ const STORAGE = {
 
 const TABS = { anatomia: "anatomia", espalda: "espalda" };
 
+const ANATOMY_QUESTION_IDS = new Set(ANATOMY_QUESTIONS.map((q) => q.id));
+
 let state = {
   tab: TABS.anatomia,
   anatomy: {
@@ -41,8 +43,37 @@ function loadJson(key, fallback) {
   }
 }
 
+function pruneAnatomyMasteryRecord(record) {
+  const out = {};
+  for (const [id, val] of Object.entries(record || {})) {
+    if (ANATOMY_QUESTION_IDS.has(id) && (val === "known" || val === "review")) out[id] = val;
+  }
+  return out;
+}
+
+function sanitizeAnatomyPersistedState() {
+  const cleaned = pruneAnatomyMasteryRecord(state.anatomy.mastery);
+  const before = JSON.stringify(state.anatomy.mastery);
+  state.anatomy.mastery = cleaned;
+  if (before !== JSON.stringify(cleaned)) saveMastery("anatomy");
+
+  for (const id of Object.keys(state.anatomy.hintLevel)) {
+    if (!ANATOMY_QUESTION_IDS.has(id)) delete state.anatomy.hintLevel[id];
+  }
+  for (const id of [...state.anatomy.revealed]) {
+    if (!ANATOMY_QUESTION_IDS.has(id)) state.anatomy.revealed.delete(id);
+  }
+}
+
+function countAnatomyMastery(status) {
+  return ANATOMY_QUESTIONS.filter((q) => state.anatomy.mastery[q.id] === status).length;
+}
+
 function saveMastery(kind) {
   const key = kind === "anatomy" ? STORAGE.anatomyMastery : STORAGE.protocolMastery;
+  if (kind === "anatomy") {
+    state.anatomy.mastery = pruneAnatomyMasteryRecord(state.anatomy.mastery);
+  }
   const data = kind === "anatomy" ? state.anatomy.mastery : state.protocol.mastery;
   localStorage.setItem(key, JSON.stringify(data));
 }
@@ -207,7 +238,7 @@ function hintCycle(_maxLevel, id, bucket) {
 
 function renderAnatomyProgress() {
   const total = ANATOMY_QUESTIONS.length;
-  const known = Object.values(state.anatomy.mastery).filter((v) => v === "known").length;
+  const known = countAnatomyMastery("known");
   const el = document.getElementById("anatomy-progress-fill");
   const lbl = document.getElementById("anatomy-progress-label");
   if (el) el.style.width = `${total ? (known / total) * 100 : 0}%`;
@@ -557,6 +588,7 @@ function handleCardClick(e, kind) {
 }
 
 function init() {
+  sanitizeAnatomyPersistedState();
   loadSavedOrder();
   anatomyAudio.onChange(updateAnatomyAudioUi);
   bindEvents();

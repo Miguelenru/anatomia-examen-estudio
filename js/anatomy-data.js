@@ -155,52 +155,6 @@ export const ANATOMY_QUESTIONS = [
       "Vértebras 🏛️: 5 regiones · cervicales 7, dorsales 12, lumbares 5, sacro (5 fundidas), coxis (3–5 fundidas) · movimiento por zona: cervical → lateralización · dorsal → extensión · lumbar → rotación",
   },
   {
-    id: "a10",
-    section: "columna",
-    title: "Región cervical, particularidades.",
-    answerHtml: `<ul>
-<li><strong>C1 atlas</strong> no tiene cuerpo vertebral.</li>
-<li><strong>C2 axis</strong> tiene apófisis odontoides.</li>
-<li>Las espinosas cervicales son irregulares y bífidas y facilitan la extensión del cuello.</li>
-<li>Las apófisis unciformes limitan la lateralización.</li>
-</ul>`,
-    hintIcon: `<div class="hint-rows">
-<div class="hint-row">C1 🌍 <span class="hint-sep">·</span> 🚫🧱</div>
-<div class="hint-row">C2 🦷 <span class="hint-sep">odontoides</span></div>
-<div class="hint-row">🔱 espinas <span class="hint-sep">·</span> 🪝 unciformes <span class="hint-sep">→</span> 🚫↔️</div>
-</div>`,
-    hintText:
-      "Atlas (C1): sostiene el mundo, sin cuerpo vertebral · Axis (C2): apófisis odontoides (colmillo) · espinosas bífidas facilitan extensión · unciformes frenan la lateralización",
-  },
-  {
-    id: "a11",
-    section: "columna",
-    title: "Región dorsal.",
-    answerHtml: `<p>Compuesta por 12 vértebras.</p>`,
-    hintIcon: `<div class="hint-rows">
-<div class="hint-row">🕛 <span class="hint-sep">→</span> 1️⃣2️⃣ <span class="hint-sep">vértebras dorsales</span></div>
-<div class="hint-row">🚫⬆️ <span class="hint-sep">extensión</span></div>
-</div>`,
-    hintText:
-      "12 vértebras · mnemotecnia del reloj: a las 12 (hora de comer) · región dorsal = torácica, unida a las costillas",
-  },
-  {
-    id: "a12",
-    section: "columna",
-    title: "Nomenclatura de las regiones.",
-    answerHtml: `<ul>
-<li>C1 a C7 (cervical).</li>
-<li>D1 a D12 (dorsal, también llamada T1 a T12).</li>
-<li>L1 a L5 (lumbar).</li>
-<li>S1 (sacro).</li>
-</ul>`,
-    hintIcon: `<div class="hint-rows">
-<div class="hint-row">C1–C7 <span class="hint-sep">·</span> D1–D12 / T1–T12 <span class="hint-sep">·</span> L1–L5 <span class="hint-sep">·</span> S1</div>
-</div>`,
-    hintText:
-      "Inicial del tramo + número: C cervical 1–7 · D o T dorsal/torácica 1–12 · L lumbar 1–5 · S sacro (1 pieza)",
-  },
-  {
     id: "a13",
     section: "columna",
     title: "Ligamentos de la columna vertebral.",
@@ -240,18 +194,6 @@ export const ANATOMY_QUESTIONS = [
 </div>`,
     hintText:
       "Ilíaco 🐴: fusión de ilion, isquion y pubis · cuatro espinas ilíacas (EIAS, EIAI, EIPS, EIPI) · espina púbica · palpa crestas, tuberosidad isquiática y acetábulo",
-  },
-  {
-    id: "a16",
-    section: "pelvis",
-    title: "El hueso sacro.",
-    answerHtml: `<p>Hueso triangular, fusión de 5 vértebras. Partes palpables: agujeros sacros anteriores y posteriores, cresta sacra, platillo sacro, promontorio, alerones, carillas auriculares sacras y hiato sacro.</p>`,
-    hintIcon: `<div class="hint-rows">
-<div class="hint-row">⛪ <span class="hint-sep">5 vértebras fundidas</span> <span class="hint-sep">·</span> 🔺</div>
-<div class="hint-row">🕳️ agujeros <span class="hint-sep">·</span> ⛰️ cresta <span class="hint-sep">·</span> 🍽️ platillo <span class="hint-sep">·</span> 🦅 alas</div>
-</div>`,
-    hintText:
-      "Sacro ⛪: hueso triangular, 5 vértebras fusionadas · promontorio, carillas auriculares, agujeros sacros, cresta, platillo, alerones, hiato",
   },
   {
     id: "a17",
@@ -362,7 +304,8 @@ export const ANATOMY_QUESTIONS = [
     id: "a25",
     section: "mano-pie",
     title: "Los huesos de la mano. Menciona la fila del carpo.",
-    answerHtml: `<ul>
+    answerHtml: `<p>Los huesos de la mano son <strong>8 carpianos</strong>, <strong>5 metacarpianos</strong> y <strong>14 falanges</strong>. Los carpianos se organizan en dos filas del carpo:</p>
+<ul>
 <li>8 huesos carpianos.</li>
 <li>1.ª fila antebraquial: escafoides, semilunar, piramidal y pisiforme.</li>
 <li>2.ª fila metacarpiana: trapecio, trapezoide, hueso grande y hueso ganchoso.</li>
@@ -376,18 +319,6 @@ export const ANATOMY_QUESTIONS = [
 </div>`,
     hintText:
       "Mano ✋ · 🎪 carpianos: 8 en dos filas de 4 · ♾️🎪 5 metacarpianos (palma) · ⚔️ 14 falanges (pulgar 2 + sesamoides)",
-  },
-  {
-    id: "a26",
-    section: "mano-pie",
-    title: "¿Quién forma los huesos de la mano? ¿Qué forma los carpianos?",
-    answerHtml: `<p>Los huesos de la mano son 8 carpianos, 5 metacarpianos y 14 falanges. Los carpianos se reparten en las dos filas de arriba.</p>`,
-    hintIcon: `<div class="hint-rows">
-<div class="hint-row">✋ <span class="hint-sep">mano</span></div>
-<div class="hint-row">🎪8 <span class="hint-sep">+</span> ♾️🎪5 <span class="hint-sep">+</span> ⚔️14</div>
-</div>`,
-    hintText:
-      "Mano ✋ = 🎪 8 carpianos (dos filas) + ♾️🎪 5 metacarpianos + ⚔️ 14 falanges",
   },
   {
     id: "a27",
