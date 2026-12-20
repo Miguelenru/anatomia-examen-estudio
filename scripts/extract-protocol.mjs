@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { buildProtocolMnemonic } from "./protocol-mnemonics-data.mjs";
+import { PROTOCOL_MNEMONICS_BY_ID } from "./protocol-mnemonics-data.mjs";
 
 const DEFAULT_SRC = "/cursor/stores/bot/protocolo_espalda_unificado.html";
 const SRC = process.argv[2] || DEFAULT_SRC;
@@ -24,76 +24,39 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"');
 }
 
-/** Step 1: structured icons (posture + route). Step 2: buildProtocolMnemonic */
-function buildProtocolHints({ title, scheme, sideClass, sideText, bodyHtml }) {
-  const t = title.toLowerCase();
-  const posture = [];
-  let zone = null;
-
-  if (/glútea|glutea/.test(t)) {
-    posture.push("🍑");
-    zone = "glutea";
-  } else if (/trapecio|cresta ilíaca/.test(t)) {
-    posture.push("⛰️");
-    zone = "trapecios";
-  } else if (/cuello/.test(t)) {
-    posture.push("🦒");
-  } else if (/extremidades|miembros|movilización|sacudida|rodamiento/.test(t)) {
-    posture.push("💪");
-  } else {
-    posture.push("🏔️");
-    zone = "paravertebral";
-  }
-
-  if (/cruzad/.test(t)) posture.push("✖️");
-  if (/plana/.test(t)) posture.push("✋");
-  if (/tenar|hipotenar/.test(t)) posture.push("🤲");
-  if (/digital|digitopalmar|faláng|pulpo|nudillo/.test(t)) posture.push("🖐️");
-  if (/amasamiento/.test(t)) posture.push("🤏");
-  if (/percusión|piano/.test(t)) posture.push("👋");
-  if (/vaciado|venas/.test(t)) posture.push("🩸➡️");
-  if (/roce|fricción/.test(t)) posture.push("🔥");
-  if (/vibración|campaneo|circunducción|surcos|peinado/.test(t)) posture.push("〰️");
-  if (/rodillo|rodamiento/.test(t)) posture.push("🛞");
-
-  const route = [];
+function schemeRouteHtml(scheme) {
   if (scheme === "SP") {
-    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.SP}">SP</span>`);
-    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`);
-  } else if (scheme === "EC") {
-    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.EC}">EC</span>`);
-    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`);
-  } else if (scheme === "C") {
-    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.C}">C</span>`);
-    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`);
-  } else {
-    route.push("🖐️");
+    return `<span class="scheme-badge scheme-SP" style="background:${SCHEME_COLORS.SP}">SP</span> <span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`;
   }
+  if (scheme === "EC") {
+    return `<span class="scheme-badge scheme-EC" style="background:${SCHEME_COLORS.EC}">EC</span> <span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`;
+  }
+  if (scheme === "C") {
+    return `<span class="scheme-badge scheme-C" style="background:${SCHEME_COLORS.C}">C</span> <span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`;
+  }
+  return `<span class="hint-sym">🖐️ miembros</span>`;
+}
+
+/** Step 1: structured Manos + Ruta rows. Step 2: hintMnemonic from protocol-mnemonics-data. */
+function buildProtocolHints({ id, scheme, sideClass, sideText }) {
+  const base = PROTOCOL_MNEMONICS_BY_ID[id];
+  const fallback = {
+    cardIcon: "🖐️",
+    hintIcon: "🖐️",
+    hintMnemonic: "Repasa la ruta y la postura de manos del diagrama.",
+  };
+  const { cardIcon, hintIcon: handIcons, hintMnemonic } = base || fallback;
 
   const hasSideChange =
     sideClass === "yes" || (/cambio de lado/i.test(sideText) && !/sin cambio/i.test(sideText));
-  if (hasSideChange) {
-    route.push('<span class="hint-sym" title="cambio de lado">↔️🔄</span>');
-  }
+  const sideSym = hasSideChange ? '<span class="hint-sym" title="cambio de lado">↔️ lado</span>' : "";
 
   const hintIcon = `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">Manos</span> ${posture.join(" ")}</div>
-<div class="hint-row"><span class="hint-lbl">Ruta</span> ${route.join(" ")}</div>
+<div class="hint-row"><span class="hint-lbl">Manos</span> ${handIcons}</div>
+<div class="hint-row"><span class="hint-lbl">Ruta</span> ${schemeRouteHtml(scheme)}${sideSym ? ` ${sideSym}` : ""}</div>
 </div>`;
 
-  const hintClue = buildProtocolMnemonic({
-    scheme,
-    hasSideChange,
-    sinCambioExplicito: /sin cambio/i.test(sideText),
-    zone,
-    includesLumbares: /lumbares/.test(bodyHtml),
-    armsCrossed: /cruzad/.test(t),
-    armsParallel: /paralel/.test(bodyHtml) || /paralelos/.test(bodyHtml),
-    prone: /decúbito|prono/.test(bodyHtml),
-    title,
-  });
-
-  return { hintIcon, hintClue: strip(hintClue) };
+  return { cardIcon, hintIcon, hintMnemonic };
 }
 
 const cards = articles.map(([, id, inner], order) => {
@@ -119,12 +82,11 @@ const cards = articles.map(([, id, inner], order) => {
   const scheme = schemeM ? schemeM[1] : null;
   const title = titleM ? decodeEntities(strip(titleM[1])) : id;
 
-  const { hintIcon, hintClue } = buildProtocolHints({
-    title,
+  const { cardIcon, hintIcon, hintMnemonic } = buildProtocolHints({
+    id,
     scheme,
     sideClass,
     sideText,
-    bodyHtml,
   });
 
   return {
@@ -138,8 +100,9 @@ const cards = articles.map(([, id, inner], order) => {
     sideClass,
     sideHtml: sideHtml.trim(),
     bodyHtml: bodyHtml.trim(),
+    cardIcon,
     hintIcon,
-    hintClue,
+    hintMnemonic,
   };
 });
 

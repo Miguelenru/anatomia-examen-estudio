@@ -34,7 +34,6 @@ async function assertHintCycle(page, card, label) {
 async function run() {
   const browser = await chromium.launch();
   const results = [];
-  const jsErrors = [];
 
   for (const [label, contextOptions] of [
     ["desktop", {}],
@@ -42,9 +41,10 @@ async function run() {
   ]) {
     const context = await browser.newContext(contextOptions);
     const page = await context.newPage();
-    page.on("pageerror", (err) => jsErrors.push(`${label}: ${err.message}`));
+    const consoleErrors = [];
+    page.on("pageerror", (err) => consoleErrors.push(`${label}: ${err.message}`));
 
-    await page.goto(`${BASE}/#anatomia`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
 
     const cards = page.locator("#anatomy-card-list .q-card");
     await cards.first().waitFor();
@@ -52,11 +52,33 @@ async function run() {
     if (countA !== 29) throw new Error(`${label}: expected 29 anatomy cards, got ${countA}`);
     results.push(`${label} anatomía: ${countA} tarjetas`);
 
-    const firstReveal = cards.first().locator("[data-reveal]");
-    await firstReveal.click();
-    await page.waitForTimeout(200);
-    const collapsed = await cards.first().locator(".answer-box.collapsed").count();
-    if (collapsed !== 0) throw new Error(`${label}: reveal failed anatomy`);
+    await page.locator("#btn-show-all-a").click();
+    await page.waitForTimeout(300);
+
+    const imgOk = await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll("#anatomy-card-list .answer-figure img")];
+      if (imgs.length < 20) return false;
+      const waitImg = (img, ms) =>
+        new Promise((resolve, reject) => {
+          const t = setTimeout(() => reject(new Error("timeout")), ms);
+          if (img.complete && img.naturalWidth > 0) {
+            clearTimeout(t);
+            resolve();
+            return;
+          }
+          img.onload = () => {
+            clearTimeout(t);
+            img.naturalWidth > 0 ? resolve() : reject(new Error("zero width"));
+          };
+          img.onerror = () => {
+            clearTimeout(t);
+            reject(new Error("load fail " + img.src));
+          };
+        });
+      await Promise.all(imgs.map((img) => waitImg(img, 8000)));
+      return true;
+    });
+    if (!imgOk) throw new Error(`${label}: anatomy answer images failed to load`);
 
     await assertHintCycle(page, cards.first(), `${label} anatomía`);
 
@@ -71,7 +93,7 @@ async function run() {
     await page.locator("#btn-hide-all-a").click();
     await page.locator("#btn-show-all-a").click();
 
-    await page.goto(`${BASE}/#espalda`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
     const pcards = page.locator("#protocol-card-list .q-card");
     await pcards.first().waitFor();
     const countP = await pcards.count();
@@ -91,6 +113,14 @@ async function run() {
     const hidden = await page.locator("#panel-espalda").getAttribute("hidden");
     if (hidden === null) throw new Error(`${label}: tab switch failed`);
 
+    const protocolIcons = await page.evaluate(() => {
+      const protocolCards = [...document.querySelectorAll("#protocol-card-list .q-card")];
+      return protocolCards.filter((c) => c.querySelector(".card-icon")?.textContent?.trim()).length;
+    });
+    if (protocolIcons !== 34) throw new Error(`${label}: expected 34 protocol card icons, got ${protocolIcons}`);
+
+    if (consoleErrors.length) throw new Error(`JS errors:\n${consoleErrors.join("\n")}`);
+
     await page.screenshot({
       path: `/opt/cursor/artifacts/verify-${label}.png`,
       fullPage: false,
@@ -99,7 +129,6 @@ async function run() {
   }
 
   await browser.close();
-  if (jsErrors.length) throw new Error(`JS errors:\n${jsErrors.join("\n")}`);
   console.log(results.join("\n"));
   console.log("OK");
 }
