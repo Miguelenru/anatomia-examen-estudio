@@ -267,6 +267,7 @@ function renderAnatomy() {
     const card = document.createElement("article");
     card.className = `q-card flashcard${flipped ? " is-flipped" : ""}`;
     card.dataset.id = id;
+    card.dataset.section = q.section;
     if (mastery) card.dataset.mastery = mastery;
 
     const hintLabel = anatomyHintAriaLabel(hint);
@@ -412,7 +413,7 @@ function bindEvents() {
   window.addEventListener("hashchange", () => setTab(getTabFromHash()));
 
   document.getElementById("panel-anatomia")?.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-section]");
+    const t = e.target.closest("#anatomy-section-pills .pill[data-section]");
     if (t?.dataset.section) {
       state.anatomy.sectionFilter = t.dataset.section;
       renderAnatomy();
