@@ -143,12 +143,10 @@ export const ANATOMY_QUESTIONS = [
 </tbody>
 </table>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🏛️ <span class="hint-sep">5</span> <span class="hint-sep">·</span> 26</div>
-<div class="hint-row">🕖7 <span class="hint-sep">·</span> 🕛12 <span class="hint-sep">·</span> 🕔5 <span class="hint-sep">·</span> ⛪ <span class="hint-sep">·</span> 🐾</div>
-<div class="hint-row">↔️ <span class="hint-sep">·</span> ⬆️🔙 <span class="hint-sep">·</span> 🔄</div>
+<div class="hint-row">🥣 <span class="hint-sep">7</span> <span class="hint-sep">·</span> 👕 <span class="hint-sep">12</span> <span class="hint-sep">·</span> 🛏️ <span class="hint-sep">5</span> <span class="hint-sep">·</span> +2 fusionadas <span class="hint-sep">·</span> 👩 <span class="hint-sep">LERA</span></div>
 </div>`,
     hintText:
-      "5 tramos de arriba abajo (piensa en horas de comer: desayuno 7, comida 12, merienda 5 + 2 piezas fusionadas al final) · 26 uniones · recuerda el movimiento clave de cada tramo móvil (ladear / estirar atrás / girar)",
+      "5 tramos (horas de comer: 7 · 12 · 5 + 2 piezas fusionadas al final) · 26 uniones · Tramos móviles: 🥣 servir caldo (7) · 👕 número de camiseta (12) · 🛏️ tumbar (5) · Movimientos en orden: 👩 LERA",
   },
   {
     id: "a13",
