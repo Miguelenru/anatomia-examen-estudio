@@ -429,6 +429,32 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
   await page.locator("#btn-hide-all-a").click();
   await page.waitForTimeout(200);
 
+  if (label === "desktop-1280") {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "anatomia-examen-mastery",
+        JSON.stringify({ a01: "known", a10: "known", a11: "review", a16: "known", a26: "review", a13: "review" })
+      );
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+    await page.waitForTimeout(300);
+    const progressLabel = (await page.locator("#anatomy-progress-label").innerText()).trim();
+    const expectedProgress = `1 / ${EXPECTED_ANATOMY_CARDS} dominadas`;
+    if (progressLabel !== expectedProgress) {
+      throw new Error(`${label}: anatomy progress should ignore stale mastery ids, got "${progressLabel}"`);
+    }
+    const storedMastery = await page.evaluate(() => JSON.parse(localStorage.getItem("anatomia-examen-mastery") || "{}"));
+    for (const stale of ["a10", "a11", "a12", "a16", "a26"]) {
+      if (stale in storedMastery) throw new Error(`${label}: stale mastery id ${stale} not pruned`);
+    }
+    if (storedMastery.a01 !== "known" || storedMastery.a13 !== "review") {
+      throw new Error(`${label}: valid mastery ids were lost during sanitize`);
+    }
+    results.push(`${label} anatomy progress counter (${EXPECTED_ANATOMY_CARDS} cards, stale IDs pruned) OK`);
+    await page.evaluate(() => localStorage.removeItem("anatomia-examen-mastery"));
+  }
+
   await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
   const pcards = page.locator("#protocol-card-list .q-card");
   await pcards.first().waitFor();
