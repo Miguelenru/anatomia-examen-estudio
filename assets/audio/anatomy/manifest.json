@@ -1,0 +1,234 @@
+{
+ "a01": {
+  "q": "a01_q.mp3",
+  "a": "a01_a.mp3",
+  "qText": "En los planos de movimiento, ¿qué movimientos tiene cada plano?",
+  "aText": "Plano sagital. Divide el cuerpo en derecha e izquierda. Movimientos: flexión y extensión. Plano frontal. Divide el cuerpo en anterior y posterior. Extremidades: abducción y aducción. Tronco: inclinación lateral derecha e izquierda. Plano transversal. Divide el cuerpo en superior e inferior. Extremidades: rotación externa e interna. Tronco y cuello: rotación derecha e izquierda.",
+  "qDurationSec": 4.99,
+  "aDurationSec": 37.12
+ },
+ "a02": {
+  "q": "a02_q.mp3",
+  "a": "a02_a.mp3",
+  "qText": "¿Qué es el periostio?",
+  "aText": "Membrana que recubre el hueso a modo de piel.",
+  "qDurationSec": 2.38,
+  "aDurationSec": 3.92
+ },
+ "a03": {
+  "q": "a03_q.mp3",
+  "a": "a03_a.mp3",
+  "qText": "Definición de qué es una articulación.",
+  "aText": "La unión de dos o más huesos.",
+  "qDurationSec": 3.66,
+  "aDurationSec": 3.11
+ },
+ "a04": {
+  "q": "a04_q.mp3",
+  "a": "a04_a.mp3",
+  "qText": "La congruencia.",
+  "aText": "Es la superficie de contacto de una articulación. Más congruencia: menos movilidad y menos riesgo de lesión. Menos congruencia: más movilidad y más riesgo de lesión.",
+  "qDurationSec": 2.38,
+  "aDurationSec": 14.05
+ },
+ "a05": {
+  "q": "a05_q.mp3",
+  "a": "a05_a.mp3",
+  "qText": "Tipos de cartílago, y un ejemplo.",
+  "aText": "El manual dice: 3 tipos, cartílago fibroso, rodetes o meniscos. No da un ejemplo aparte de esos nombres.",
+  "qDurationSec": 3.42,
+  "aDurationSec": 9.87
+ },
+ "a06": {
+  "q": "a06_q.mp3",
+  "a": "a06_a.mp3",
+  "qText": "Líquido sinovial y funciones.",
+  "aText": "Es el líquido que llena la cavidad articular, segregado por la sinovial. Cumple dos funciones: Lubrica las superficies y facilita el movimiento. Nutre el cartílago.",
+  "qDurationSec": 3.27,
+  "aDurationSec": 13.35
+ },
+ "a07": {
+  "q": "a07_q.mp3",
+  "a": "a07_a.mp3",
+  "qText": "Definición y características del ligamento, y diferencia entre un ligamento y un tendón.",
+  "aText": "El ligamento es una banda fibrosa que une dos huesos vecinos. Características: inelásticos y ricos en receptores nerviosos sensitivos. Su lesión es el esguince. Diferencia: el ligamento une dos huesos vecinos entre sí y da estabilidad articular. El tendón une el músculo al hueso y, por la contracción del músculo, da movilidad a la articulación.",
+  "qDurationSec": 6.79,
+  "aDurationSec": 27.61
+ },
+ "a08": {
+  "q": "a08_q.mp3",
+  "a": "a08_a.mp3",
+  "qText": "Las partes de una vértebra y tipos. Solo nombrarlos.",
+  "aText": "Tiene 2 partes: Cuerpo vertebral. Arco posterior: 2 pedículos, 2 apófisis articulares, 2 apófisis transversas, 2 láminas y 1 apófisis espinosa. La charnela: vértebras que sirven de anclaje para unir una zona vertebral con otra. Sus apófisis articulares superiores son diferentes a las inferiores.",
+  "qDurationSec": 5.64,
+  "aDurationSec": 24.76
+ },
+ "a09": {
+  "q": "a09_q.mp3",
+  "a": "a09_a.mp3",
+  "qText": "Columna vertebral: regiones, vértebras y movimientos.",
+  "aText": "Se divide en 5 regiones. El manual dice que está compuesta por 26 articulaciones, no da un número total de vértebras aparte de las regiones. RegiónVértebrasMovimiento limitado Cervical7Lateralización Dorsal12Extensión Lumbar5Rotación Sacro1 pieza, fusión de 5, Coxis1 pieza, fusión de 3 a 5, El manual no dice «cuántos movimientos tiene» la columna en conjunto. Por región, el movimiento limitado es el de la tabla.",
+  "qDurationSec": 4.94,
+  "aDurationSec": 34.72
+ },
+ "a10": {
+  "q": "a10_q.mp3",
+  "a": "a10_a.mp3",
+  "qText": "Región cervical, particularidades.",
+  "aText": "C1 atlas no tiene cuerpo vertebral. C2 axis tiene apófisis odontoides. Las espinosas cervicales son irregulares y bífidas y facilitan la extensión del cuello. Las apófisis unciformes limitan la lateralización.",
+  "qDurationSec": 3.76,
+  "aDurationSec": 18.21
+ },
+ "a11": {
+  "q": "a11_q.mp3",
+  "a": "a11_a.mp3",
+  "qText": "Región dorsal.",
+  "aText": "Compuesta por 12 vértebras.",
+  "qDurationSec": 2.4,
+  "aDurationSec": 3.06
+ },
+ "a12": {
+  "q": "a12_q.mp3",
+  "a": "a12_a.mp3",
+  "qText": "Nomenclatura de las regiones.",
+  "aText": "C1 a C7 (cervical). D1 a D12 (dorsal, también llamada T1 a T12). L1 a L5 (lumbar). S1 (sacro).",
+  "qDurationSec": 3.24,
+  "aDurationSec": 14.13
+ },
+ "a13": {
+  "q": "a13_q.mp3",
+  "a": "a13_a.mp3",
+  "qText": "Ligamentos de la columna vertebral.",
+  "aText": "6 ligamentos, en 2 grupos. 3 continuos, de occipital a sacro: vertebral común anterior, vertebral común posterior y supraespinoso. 3 discontinuos, de vértebra a vértebra: interespinoso, intertransverso y amarillo.",
+  "qDurationSec": 3.29,
+  "aDurationSec": 18.31
+ },
+ "a14": {
+  "q": "a14_q.mp3",
+  "a": "a14_a.mp3",
+  "qText": "¿Quién forma la cintura pélvica?",
+  "aText": "2 huesos ilíacos, el coxis y el sacro. Dos ilíacos, sacro y coxis. Es la misma respuesta: la cintura pélvica está compuesta por 2 huesos ilíacos, el coxis y el sacro.",
+  "qDurationSec": 3.11,
+  "aDurationSec": 15.33
+ },
+ "a15": {
+  "q": "a15_q.mp3",
+  "a": "a15_a.mp3",
+  "qText": "El hueso ilíaco y las espinas, ¿qué espinas hay, por ejemplo?",
+  "aText": "Hueso plano, fusión de ilion, isquion y pubis. Partes palpables: crestas ilíacas; EIAS, EIAI, EIPS y EIPI; espina púbica; tuberosidad isquiática; cotilo o acetábulo; agujero obturador. Las espinas son EIAS (espina ilíaca anterosuperior), EIAI (anteroinferior), EIPS (posterosuperior) y EIPI (posteroinferior), más la espina púbica.",
+  "qDurationSec": 5.28,
+  "aDurationSec": 30.35
+ },
+ "a16": {
+  "q": "a16_q.mp3",
+  "a": "a16_a.mp3",
+  "qText": "El hueso sacro.",
+  "aText": "Hueso triangular, fusión de 5 vértebras. Partes palpables: agujeros sacros anteriores y posteriores, cresta sacra, platillo sacro, promontorio, alerones, carillas auriculares sacras y hiato sacro.",
+  "qDurationSec": 2.38,
+  "aDurationSec": 16.3
+ },
+ "a17": {
+  "q": "a17_q.mp3",
+  "a": "a17_a.mp3",
+  "qText": "¿Quién forma la caja torácica?",
+  "aText": "24 costillas, el esternón y 12 vértebras dorsales.",
+  "qDurationSec": 3.03,
+  "aDurationSec": 5.36
+ },
+ "a18": {
+  "q": "a18_q.mp3",
+  "a": "a18_a.mp3",
+  "qText": "¿Cuántas costillas verdaderas y falsas? ¿Por qué son verdaderas? ¿O por qué son falsas?",
+  "aText": "Verdaderas: 7 pares. Falsas: 3 pares. Flotantes: 2 pares. 7 pares de costillas verdaderas: cada una se une directamente al esternón mediante su propio cartílago costal. 3 pares de costillas falsas: se unen indirectamente al esternón a través del cartílago costal de la séptima costilla (cartílago común). 2 pares de costillas flotantes: no se unen al esternón (su extremo anterior queda libre).",
+  "qDurationSec": 8.59,
+  "aDurationSec": 33.52
+ },
+ "a19": {
+  "q": "a19_q.mp3",
+  "a": "a19_a.mp3",
+  "qText": "Caja torácica: vértebras dorsales, costillas y esternón.",
+  "aText": "Sección: caja torácica, vértebras dorsales, costillas y esternón. 12 vértebras dorsales. Costillas. Partes: cabeza, cuello, tuberosidad y cuerpo. Clasificación. Verdaderas: 7 pares. Falsas: 3 pares. Flotantes: 2 pares. Movimientos de las costillas. Palanca de bomba y asa de cubo. Esternón. Manubrio, cuerpo y apéndice xifoides. Material de referencia, no son preguntas de examen. Las 4 articulaciones: Costotransversa: costilla y apófisis transversa. Costovertebral: costilla y cuerpo vertebral. Costocondral: costilla y cartílago. Esternocondral: esternón y cartílago.",
+  "qDurationSec": 5.25,
+  "aDurationSec": 59.32
+ },
+ "a20": {
+  "q": "a20_q.mp3",
+  "a": "a20_a.mp3",
+  "qText": "¿Quién forma la cintura escapular?",
+  "aText": "Así lo dice el manual: esternón, 2 clavículas y 2 omóplatos (escápulas).",
+  "qDurationSec": 3.11,
+  "aDurationSec": 6.66
+ },
+ "a21": {
+  "q": "a21_q.mp3",
+  "a": "a21_a.mp3",
+  "qText": "¿Qué huesos forman la articulación del hombro?",
+  "aText": "La articulación escapulohumeral o glenohumeral es el hombro. La glenoide de la escápula articula con la cabeza del húmero.",
+  "qDurationSec": 3.74,
+  "aDurationSec": 9.3
+ },
+ "a22": {
+  "q": "a22_q.mp3",
+  "a": "a22_a.mp3",
+  "qText": "¿Qué huesos forman la articulación del codo?",
+  "aText": "Así lo dice el manual.",
+  "qDurationSec": 3.74,
+  "aDurationSec": 2.66
+ },
+ "a23": {
+  "q": "a23_q.mp3",
+  "a": "a23_a.mp3",
+  "qText": "¿Qué huesos forman la articulación de la cadera?",
+  "aText": "Así lo dice el manual.",
+  "qDurationSec": 3.84,
+  "aDurationSec": 2.66
+ },
+ "a24": {
+  "q": "a24_q.mp3",
+  "a": "a24_a.mp3",
+  "qText": "¿Qué huesos forman la articulación de la rodilla?",
+  "aText": "Así lo dice el manual: el fémur, la tibia y la rótula.",
+  "qDurationSec": 3.92,
+  "aDurationSec": 4.83
+ },
+ "a25": {
+  "q": "a25_q.mp3",
+  "a": "a25_a.mp3",
+  "qText": "Los huesos de la mano. Menciona la fila del carpo.",
+  "aText": "8 huesos carpianos. primera fila antebraquial: escafoides, semilunar, piramidal y pisiforme. segunda fila metacarpiana: trapecio, trapezoide, hueso grande y hueso ganchoso. 5 metacarpianos, que forman la palma. 14 falanges. Todos los dedos tienen 3, salvo el pulgar, que tiene 2 y tiene 2 huesos sesamoideos.",
+  "qDurationSec": 5.46,
+  "aDurationSec": 28.63
+ },
+ "a26": {
+  "q": "a26_q.mp3",
+  "a": "a26_a.mp3",
+  "qText": "¿Quién forma los huesos de la mano? ¿Qué forma los carpianos?",
+  "aText": "Los huesos de la mano son 8 carpianos, 5 metacarpianos y 14 falanges. Los carpianos se reparten en las dos filas de arriba.",
+  "qDurationSec": 5.59,
+  "aDurationSec": 10.89
+ },
+ "a27": {
+  "q": "a27_q.mp3",
+  "a": "a27_a.mp3",
+  "qText": "Los movimientos de la mano.",
+  "aText": "Flexión y extensión. Abducción (inclinación radial) y aducción (inclinación cubital).",
+  "qDurationSec": 2.9,
+  "aDurationSec": 8.59
+ },
+ "a28": {
+  "q": "a28_q.mp3",
+  "a": "a28_a.mp3",
+  "qText": "¿Quién forma los huesos del pie?",
+  "aText": "Retropié o tarso posterior: calcáneo y astrágalo. Mediopié o tarso anterior: cuboides, escafoides y 3 cuñas. Antepié: 5 metatarsianos y 14 falanges.",
+  "qDurationSec": 2.87,
+  "aDurationSec": 14.68
+ },
+ "a29": {
+  "q": "a29_q.mp3",
+  "a": "a29_a.mp3",
+  "qText": "La pisada y los movimientos del pie: ¿quién hace la inversión y la eversión?",
+  "aText": "Pisada, según el manual: Pie externo o de recepción: calcáneo, cuboides, cuarto y quinto dedo. Pie interno o de propulsión: astrágalo, escafoides, 3 cuñas y primer, segundo y tercer dedo. Movimientos: flexión dorsal y flexión plantar; supinación y pronación; abducción y aducción. Movimientos compuestos: Inversión: flexión plantar, aducción y supinación. Eversión: flexión dorsal, abducción y pronación. El manual describe de qué se compone cada movimiento. No nombra un hueso que «haga» la inversión o la eversión.",
+  "qDurationSec": 5.54,
+  "aDurationSec": 43.1
+ }
+}
