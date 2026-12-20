@@ -19,13 +19,11 @@ export const ANATOMY_QUESTIONS = [
 <li><strong>Plano transversal.</strong> Divide el cuerpo en superior e inferior. Extremidades: rotación externa e interna. Tronco y cuello: rotación derecha e izquierda.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">Sagital</span> 🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 💪🦵</div>
-<div class="hint-row"><span class="hint-lbl">Frontal</span> 👑 <span class="hint-sep">→</span> 👤|🔙 <span class="hint-sep">·</span> 🦅↔️ <span class="hint-sep">·</span> 🧍↘️</div>
-<div class="hint-row"><span class="hint-lbl">Transv.</span> ✂️➖ <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
+<div class="hint-row">🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 💪🦵</div>
+<div class="hint-row">👑 <span class="hint-sep">→</span> 👤|🔙 <span class="hint-sep">·</span> 🦅↔️ <span class="hint-sep">·</span> 🧍↘️</div>
+<div class="hint-row">✂️➖ <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
 </div>`,
-    hintText: `<span class="hint-row-text"><strong>Sagital:</strong> 🏹 Sagitario / flecha que corta de perfil · divide en derecha e izquierda · 💪🦵 flexión y extensión (doblar y estirar adelante/atrás).</span>
-<span class="hint-row-text"><strong>Frontal (coronal):</strong> 👑 corona / de frente · divide en anterior/delante y posterior/detrás · 🦅↔️ abducción (abrir/alejar extremidades) · 🧍↘️ aducción e inclinación lateral del tronco.</span>
-<span class="hint-row-text"><strong>Transversal (horizontal):</strong> ✂️➖ corte horizontal por la cintura · divide en superior/arriba e inferior/abajo · 🔄🧭 rotación interna y externa (girar sobre el eje).</span>`,
+    hintText: `🏹 Flecha de perfil: divide lados, doblar/estirar adelante-atrás · 👑 Corona de frente: delante/detrás, abrir/cerrar y ladearte · ✂️ Corte por la cintura: arriba/abajo, girar sobre el eje`,
   },
   {
     id: "a02",
@@ -36,7 +34,7 @@ export const ANATOMY_QUESTIONS = [
 <div class="hint-row">🦴 <span class="hint-sep">→</span> 🧥 <span class="hint-sep">→</span> 🫧</div>
 </div>`,
     hintText:
-      "Peri = alrededor · el periostio es la «piel» o funda fina que envuelve el hueso por fuera (protege y nutre)",
+      "«Peri» = alrededor · piensa en la «piel» o funda fina que envuelve al hueso por fuera",
   },
   {
     id: "a03",
@@ -47,7 +45,7 @@ export const ANATOMY_QUESTIONS = [
 <div class="hint-row">🦴 <span class="hint-sep">+</span> 🦴 <span class="hint-sep">→</span> 🤝 <span class="hint-sep">·</span> ≥2️⃣</div>
 </div>`,
     hintText:
-      "Unión de dos o más huesos · el punto de encuentro donde las piezas óseas se articulan entre sí",
+      "🤝 Punto de encuentro: hace falta al menos dos piezas del esqueleto para que exista ese nexo",
   },
   {
     id: "a04",
@@ -63,7 +61,7 @@ export const ANATOMY_QUESTIONS = [
 <div class="hint-row">🧩💨 <span class="hint-sep">→</span> 🛼⬆️ <span class="hint-sep">·</span> 🩹⬆️</div>
 </div>`,
     hintText:
-      "Superficie de contacto de la articulación · más congruencia = más encaje = menos movilidad y menos riesgo · menos congruencia = más hueco = más movilidad y más riesgo de lesión",
+      "Piensa en encajar dos piezas de puzle: a más encaje/contacto, menos se mueve y más segura; a menos encaje, más libre pero más fácil hacerse daño",
   },
   {
     id: "a05",
@@ -77,12 +75,10 @@ export const ANATOMY_QUESTIONS = [
 <li><strong>Rodetes:</strong> hombro o cadera.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">1</span> 🧵 <span class="hint-sep">fibroso · discos</span></div>
-<div class="hint-row"><span class="hint-lbl">2</span> 🍩 <span class="hint-sep">rodetes · hombro/cadera</span></div>
-<div class="hint-row"><span class="hint-lbl">3</span> 🌙 <span class="hint-sep">meniscos → rodilla</span></div>
+<div class="hint-row">3️⃣ <span class="hint-sep">·</span> 🧵 <span class="hint-sep">·</span> 🍩 <span class="hint-sep">·</span> 🌙</div>
 </div>`,
     hintText:
-      "Tres tipos: cartílago fibroso (discos intervertebrales) · rodetes (hombro o cadera) · meniscos → rodilla (el más fácil de recordar)",
+      "3 tipos: 🧵 tejido duro de «fibra» (entre vértebras) · 🍩 rosquilla/flotador que RODEA la cavidad (hombro/cadera) · 🌙 MEdia luna (rodilla)",
   },
   {
     id: "a06",
@@ -98,7 +94,7 @@ export const ANATOMY_QUESTIONS = [
 <div class="hint-row">1️⃣ 🛢️ <span class="hint-sep">·</span> 2️⃣ 🥗🧬</div>
 </div>`,
     hintText:
-      "Llena la cavidad articular (sinovial lo segrega) · función 1: lubrica y facilita el deslizamiento · función 2: nutre el cartílago",
+      "Piensa en el aceite del motor + la comida dentro de la cavidad: 2 funciones (una mecánica para deslizar y otra para alimentar al cartílago)",
   },
   {
     id: "a07",
@@ -107,11 +103,11 @@ export const ANATOMY_QUESTIONS = [
     answerHtml: `<p>El ligamento es una banda fibrosa que une dos huesos vecinos. Características: inelásticos y ricos en receptores nerviosos sensitivos. Su lesión es el esguince.</p>
 <p><strong>Diferencia:</strong> el ligamento une dos huesos vecinos entre sí y da estabilidad articular. El tendón une el músculo al hueso y, por la contracción del músculo, da movilidad a la articulación.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">Lig.</span> 🦴🔗🦴 <span class="hint-sep">·</span> 🧱🚫 <span class="hint-sep">·</span> ⚡️👂 <span class="hint-sep">·</span> 🩹</div>
-<div class="hint-row"><span class="hint-lbl">Tend.</span> 💪🔗🦴 <span class="hint-sep">·</span> 🏋️↔️</div>
+<div class="hint-row">🦴🔗🦴 <span class="hint-sep">·</span> 🧱🚫 <span class="hint-sep">·</span> ⚡️👂 <span class="hint-sep">·</span> 🩹</div>
+<div class="hint-row">💪🔗🦴 <span class="hint-sep">·</span> 🏋️↔️</div>
 </div>`,
     hintText:
-      "Ligamento: banda fibrosa entre dos huesos vecinos · inelástico · rico en receptores sensitivos · lesión = esguince · da estabilidad. Tendón: une músculo al hueso · transmite la contracción y da movilidad",
+      "«Ligar» = atar hueso con hueso (cinta rígida que no estira, llena de sensores; si se tuerce → lesión típica de tobillo) · el otro une motor (músculo) con palanca (hueso) para dar movimiento",
   },
   {
     id: "a08",
@@ -124,12 +120,12 @@ export const ANATOMY_QUESTIONS = [
 </ul>
 <p>La charnela: vértebras que sirven de anclaje para unir una zona vertebral con otra. Sus apófisis articulares superiores son diferentes a las inferiores.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🧱 <span class="hint-sep">cuerpo</span> <span class="hint-sep">+</span> 🌈 <span class="hint-sep">arco posterior</span></div>
-<div class="hint-row">2️⃣ pedículos <span class="hint-sep">·</span> 2️⃣ articulares <span class="hint-sep">·</span> 2️⃣ transversas <span class="hint-sep">·</span> 2️⃣ láminas <span class="hint-sep">·</span> 1️⃣ espinosa</div>
-<div class="hint-row">🚪 <span class="hint-sep">charnela / bisagra entre zonas</span></div>
+<div class="hint-row">🧱 <span class="hint-sep">+</span> 🌈</div>
+<div class="hint-row">2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 1️⃣</div>
+<div class="hint-row">🚪 <span class="hint-sep">·</span> ⬆️≠⬇️</div>
 </div>`,
     hintText:
-      "Dos partes: cuerpo vertebral + arco posterior (2 pedículos, 2 apófisis articulares, 2 transversas, 2 láminas, 1 espinosa) · la «charnela» une tramos con caras articulares distintas arriba y abajo",
+      "2 bloques: el cilindro delantero + el anillo trasero con 7 piezas (2 patas de apoyo, 2 alas laterales, 2 bisagras arriba/abajo, 2 placas traseras y 1 cresta central) + la «bisagra» que cambia de región",
   },
   {
     id: "a09",
@@ -147,12 +143,12 @@ export const ANATOMY_QUESTIONS = [
 </tbody>
 </table>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🏛️ <span class="hint-sep">5 regiones · 26 articulaciones</span></div>
-<div class="hint-row">🕖7 cerv. <span class="hint-sep">·</span> 🕛12 dors. <span class="hint-sep">·</span> 🕔5 lum. <span class="hint-sep">·</span> ⛪ sacro <span class="hint-sep">·</span> 🐾 coxis</div>
-<div class="hint-row">🚫↔️ cerv. <span class="hint-sep">·</span> 🚫⬆️ dors. <span class="hint-sep">·</span> 🚫🔄 lum.</div>
+<div class="hint-row">🏛️ <span class="hint-sep">5</span> <span class="hint-sep">·</span> 26</div>
+<div class="hint-row">🕖7 <span class="hint-sep">·</span> 🕛12 <span class="hint-sep">·</span> 🕔5 <span class="hint-sep">·</span> ⛪ <span class="hint-sep">·</span> 🐾</div>
+<div class="hint-row">↔️ <span class="hint-sep">·</span> ⬆️🔙 <span class="hint-sep">·</span> 🔄</div>
 </div>`,
     hintText:
-      "Vértebras 🏛️: 5 regiones · cervicales 7, dorsales 12, lumbares 5, sacro (5 fundidas), coxis (3–5 fundidas) · movimiento por zona: cervical → lateralización · dorsal → extensión · lumbar → rotación",
+      "5 tramos de arriba abajo (piensa en horas de comer: desayuno 7, comida 12, merienda 5 + 2 piezas fusionadas al final) · 26 uniones · recuerda el movimiento clave de cada tramo móvil (ladear / estirar atrás / girar)",
   },
   {
     id: "a13",
@@ -164,12 +160,12 @@ export const ANATOMY_QUESTIONS = [
 <li>3 discontinuos, de vértebra a vértebra: interespinoso, intertransverso y amarillo.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">6 total</span> 3️⃣ continuos <span class="hint-sep">+</span> 3️⃣ discontinuos</div>
-<div class="hint-row">🚆⬇️ ant. <span class="hint-sep">·</span> 🚆⬆️ post. <span class="hint-sep">·</span> 🚆🔝 supraespinoso</div>
-<div class="hint-row">🔗 interespinoso <span class="hint-sep">·</span> 🔗 intertransverso <span class="hint-sep">·</span> 💛 amarillo</div>
+<div class="hint-row">6️⃣ <span class="hint-sep">=</span> 3️⃣ <span class="hint-sep">+</span> 3️⃣</div>
+<div class="hint-row">🚆⬇️ <span class="hint-sep">·</span> 🚆⬆️ <span class="hint-sep">·</span> 🚆🔝</div>
+<div class="hint-row">🔗 <span class="hint-sep">·</span> 🔗 <span class="hint-sep">·</span> 💛</div>
 </div>`,
     hintText:
-      "Seis ligamentos en dos grupos · 3 continuos occipital→sacro: común anterior, común posterior, supraespinoso · 3 entre vértebras vecinas: interespinoso, intertransverso, amarillo (el del color sol)",
+      "6 en total = 2 equipos de 3: 3 largos «de cabeza a cola» (por delante, por detrás y por las crestas) + 3 cortos «de escalón en escalón» (entre crestas, entre alas y el del color del sol 💛)",
   },
   {
     id: "a14",
@@ -177,9 +173,9 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Quién forma la cintura pélvica?",
     answerHtml: `<p>2 huesos ilíacos, sacro y coxis.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🐴🐴 <span class="hint-sep">ilíacos</span> <span class="hint-sep">+</span> ⛪ <span class="hint-sep">sacro</span> <span class="hint-sep">+</span> 🐾 <span class="hint-sep">coxis</span></div>
+<div class="hint-row">🐴🐴 <span class="hint-sep">+</span> ⛪ <span class="hint-sep">+</span> 🐾</div>
 </div>`,
-    hintText: "Ilíaco 🐴 (dos) + Sacro ⛪ + coxis (cola) · la cintura pélvica",
+    hintText: "La cuenca que une tronco y piernas: dos alas laterales + el bloque fijo detrás + la punta de cola ósea",
   },
   {
     id: "a15",
@@ -188,12 +184,12 @@ export const ANATOMY_QUESTIONS = [
     answerHtml: `<p>Hueso plano, fusión de ilion, isquion y pubis. Partes palpables: crestas ilíacas; EIAS, EIAI, EIPS y EIPI; espina púbica; tuberosidad isquiática; cotilo o acetábulo; agujero obturador.</p>
 <p>Las espinas son EIAS (espina ilíaca anterosuperior), EIAI (anteroinferior), EIPS (posterosuperior) y EIPI (posteroinferior), más la espina púbica.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🐴 <span class="hint-sep">ilion + isquion + pubis</span></div>
-<div class="hint-row">🌵 EIAS <span class="hint-sep">·</span> 🌵 EIAI <span class="hint-sep">·</span> 🌵 EIPS <span class="hint-sep">·</span> 🌵 EIPI</div>
-<div class="hint-row">🍆 espina púbica <span class="hint-sep">·</span> 🪑 isquion <span class="hint-sep">·</span> 🫙 cotilo</div>
+<div class="hint-row">🐴 <span class="hint-sep">3→1</span></div>
+<div class="hint-row">🌵↗️ <span class="hint-sep">·</span> 🌵↘️ <span class="hint-sep">·</span> 🌵↖️ <span class="hint-sep">·</span> 🌵↙️</div>
+<div class="hint-row">🍆 <span class="hint-sep">·</span> 🪑 <span class="hint-sep">·</span> 🫙</div>
 </div>`,
     hintText:
-      "Ilíaco 🐴: fusión de ilion, isquion y pubis · cuatro espinas ilíacas (EIAS, EIAI, EIPS, EIPI) · espina púbica · palpa crestas, tuberosidad isquiática y acetábulo",
+      "Hueso plano = tres piezas fundidas · 4 picos en el borde del ala (2 delante arriba/abajo, 2 detrás arriba/abajo) + proyección anterior + donde te sientas + la copa de la cadera",
   },
   {
     id: "a17",
@@ -201,10 +197,10 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Quién forma la caja torácica?",
     answerHtml: `<p>24 costillas, el esternón y 12 vértebras dorsales.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🍖×12 <span class="hint-sep">costillas</span> <span class="hint-sep">+</span> ⭐ <span class="hint-sep">esternón</span> <span class="hint-sep">+</span> 🕛🏛️ <span class="hint-sep">12 dorsales</span></div>
+<div class="hint-row">🍖×24 <span class="hint-sep">+</span> ⭐ <span class="hint-sep">+</span> 🕛🏛️</div>
 </div>`,
     hintText:
-      "24 costillas (12 pares) + Esternón ⭐ + 12 vértebras dorsales · la jaula torácica",
+      "Jaula del tórax: 12 pares de arcos laterales + la espina central del pecho + 12 piezas de la zona media de la espalda",
   },
   {
     id: "a18",
@@ -213,12 +209,12 @@ export const ANATOMY_QUESTIONS = [
     answerHtml: `<p><strong>Verdaderas: 7 pares. Falsas: 3 pares. Flotantes: 2 pares.</strong></p>
 <ul><li><strong>7 pares de costillas verdaderas:</strong> cada una se une directamente al esternón mediante su propio cartílago costal.</li><li><strong>3 pares de costillas falsas:</strong> se unen indirectamente al esternón a través del cartílago costal de la 7.ª costilla (cartílago común).</li><li><strong>2 pares de costillas flotantes:</strong> no se unen al esternón (su extremo anterior queda libre).</li></ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">✅7 → ⭐ <span class="hint-sep">cartílago propio</span></div>
-<div class="hint-row">⚠️3 → 🤝7ª <span class="hint-sep">cartílago común</span></div>
-<div class="hint-row">🎈2 <span class="hint-sep">flotantes · sin esternón</span></div>
+<div class="hint-row">✅7 <span class="hint-sep">→</span> ⭐</div>
+<div class="hint-row">⚠️3 <span class="hint-sep">→</span> 🤝7ª</div>
+<div class="hint-row">🎈2</div>
 </div>`,
     hintText:
-      "Verdaderas 7: cada una con su cartílago al esternón · Falsas 3: van al cartílago común de la 7.ª · Flotantes 2: extremo anterior libre",
+      "7 van solas al centro cada una con su propio puente blando · 3 cuelgan del séptimo en común · 2 quedan sueltas por delante sin anclar al centro",
   },
   {
     id: "a19",
@@ -240,11 +236,11 @@ export const ANATOMY_QUESTIONS = [
 <li>Esternocondral: esternón + cartílago.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🍖 cabeza·cuello·tuberosidad·cuerpo <span class="hint-sep">·</span> ⛽🪣⬆️⬇️ <span class="hint-sep">·</span> 🪣↔️ asa</div>
-<div class="hint-row">⭐ manubrio·cuerpo·xifoides <span class="hint-sep">·</span> 4️⃣ articulaciones 🔗</div>
+<div class="hint-row">🍖 🔝·📏·⛰️·📐 <span class="hint-sep">·</span> ⛽🪣 <span class="hint-sep">·</span> 🪣↔️</div>
+<div class="hint-row">⭐ 3️⃣ <span class="hint-sep">·</span> 4️⃣🔗</div>
 </div>`,
     hintText:
-      "Costillas 🍖: 4 partes · movimientos palanca de bomba y asa de cubo · Esternón ⭐: manubrio, cuerpo, xifoides · articulaciones costotransversa, costovertebral, costocondral, esternocondral",
+      "Arcos laterales: punta, cuello, bulto y tronco · respiran como bomba y como asa de cubo · espina central del pecho en 3 trozos · 4 enlaces (con la transversa, el cuerpo vertebral, el cartílago blando y el pecho)",
   },
   {
     id: "a20",
@@ -252,10 +248,10 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Quién forma la cintura escapular?",
     answerHtml: `<p>Esternón, 2 clavículas y 2 omóplatos (escápulas).</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">⭐ <span class="hint-sep">esternón</span> <span class="hint-sep">+</span> 🌺🌺 <span class="hint-sep">clavículas</span> <span class="hint-sep">+</span> 🏃🏃 <span class="hint-sep">escápulas</span></div>
+<div class="hint-row">⭐ <span class="hint-sep">+</span> 🌺🌺 <span class="hint-sep">+</span> 🏃🏃</div>
 </div>`,
     hintText:
-      "Esternón ⭐ + Clavícula 🌺 (par delante) + Escápula 🏃 (par detrás) · cintura escapular",
+      "Cintura del hombro: centro del pecho + dos barras horizontales delante + dos alas planas detrás",
   },
   {
     id: "a21",
@@ -263,10 +259,10 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Qué huesos forman la articulación del hombro?",
     answerHtml: `<p>La articulación escapulohumeral o glenohumeral es el hombro. La glenoide de la escápula articula con la cabeza del húmero.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🧑 <span class="hint-sep">hombro</span> <span class="hint-sep">·</span> 🏃 <span class="hint-sep">+</span> 💧</div>
-<div class="hint-row">🔵 glenoide <span class="hint-sep">↔</span> ⚪ cabeza humeral</div>
+<div class="hint-row">🧑 <span class="hint-sep">·</span> 🏃 <span class="hint-sep">+</span> 💧</div>
+<div class="hint-row">🔵 <span class="hint-sep">↔</span> ⚪</div>
 </div>`,
-    hintText: "Hombro 🧑 · 🏃 Escápula + 💧 Húmero (glenohumeral: cavidad glenoide + cabeza del húmero)",
+    hintText: "La cavidad poco honda de la espalda encaja con la bola redonda del hueso del brazo",
   },
   {
     id: "a22",
@@ -274,10 +270,10 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Qué huesos forman la articulación del codo?",
     answerHtml: `<p>Húmero, cúbito y radio.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🦾 <span class="hint-sep">codo</span></div>
+<div class="hint-row">🦾</div>
 <div class="hint-row">💧 <span class="hint-sep">+</span> 📻 <span class="hint-sep">+</span> 🧊</div>
 </div>`,
-    hintText: "Codo 🦾 · 💧 Húmero + 📻 Radio (lado pulgar) + 🧊 Cúbito (lado meñique)",
+    hintText: "Tres piezas en la bisagra: el largo del brazo arriba · el del lado del pulgar 📻 · el del meñique 🧊",
   },
   {
     id: "a23",
@@ -285,9 +281,9 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Qué huesos forman la articulación de la cadera?",
     answerHtml: `<p>Ilíaco y fémur.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">💃 <span class="hint-sep">cadera</span> <span class="hint-sep">·</span> 🐴 <span class="hint-sep">+</span> 🙏🐱</div>
+<div class="hint-row">💃 <span class="hint-sep">·</span> 🐴 <span class="hint-sep">+</span> 🙏🐱</div>
 </div>`,
-    hintText: "Cadera 💃 · Ilíaco 🐴 (cotilo) + Fémur 🙏🐱 (cabeza femoral)",
+    hintText: "La copa de la pelvis 🐴 + el muslo largo con cabeza esférica 🙏🐱",
   },
   {
     id: "a24",
@@ -295,10 +291,10 @@ export const ANATOMY_QUESTIONS = [
     title: "¿Qué huesos forman la articulación de la rodilla?",
     answerHtml: `<p>Fémur, tibia y rótula.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🎡 <span class="hint-sep">rodilla</span></div>
+<div class="hint-row">🎡</div>
 <div class="hint-row">🙏🐱 <span class="hint-sep">+</span> 🍵 <span class="hint-sep">+</span> 🎡 <span class="hint-sep">·</span> 🚫🍐</div>
 </div>`,
-    hintText: "Rodilla 🎡 · Fémur 🙏🐱 + Tibia 🍵 agua tibia + rótula 🎡 (Peroné 🍐 NO forma la articulación)",
+    hintText: "Tres piezas: muslo + caña interna (agua té) + chapita delantera · el del borde externo 🍐 no entra en la cuenta",
   },
   {
     id: "a25",
@@ -313,12 +309,12 @@ export const ANATOMY_QUESTIONS = [
 <li>14 falanges. Todos los dedos tienen 3, salvo el pulgar, que tiene 2 y tiene 2 huesos sesamoideos.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🎪 <span class="hint-sep">8 carpianos · 2 filas × 4</span></div>
-<div class="hint-row">1️⃣ escaf·semil·pir·pisi <span class="hint-sep">·</span> 2️⃣ trap·trap·grande·gancho</div>
-<div class="hint-row">♾️🎪 <span class="hint-sep">5 metacarp.</span> <span class="hint-sep">·</span> ⚔️ <span class="hint-sep">14 falanges (👍×2)</span></div>
+<div class="hint-row">8+5+14</div>
+<div class="hint-row">1️⃣ 🧑‍🚀🌙🔺🟢 <span class="hint-sep">·</span> 2️⃣ 🎪🗿🪝</div>
+<div class="hint-row">♾️🎪5 <span class="hint-sep">·</span> ⚔️14</div>
 </div>`,
     hintText:
-      "Mano ✋ · 🎪 carpianos: 8 en dos filas de 4 · ♾️🎪 5 metacarpianos (palma) · ⚔️ 14 falanges (pulgar 2 + sesamoides)",
+      "3 bloques (8 + 5 + 14) · Muñeca en 2 filas de 4: 1.ª fila (🧑‍🚀 escafandra, 🌙 media luna, 🔺 pirámide, 🟢 guisante) · 2.ª fila (🎪 trapecio doble, 🗿 gigante, 🪝 garfio) · palma (5) · dedos (3 por dedo salvo el pulgar: 2 + 2 huesecillos sésamo)",
   },
   {
     id: "a27",
@@ -326,12 +322,12 @@ export const ANATOMY_QUESTIONS = [
     title: "Los movimientos de la mano.",
     answerHtml: `<p>Flexión y extensión. Abducción (inclinación radial) y aducción (inclinación cubital).</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">✋ ↕️ <span class="hint-sep">flexión · extensión</span></div>
-<div class="hint-row">📻 ↔️ <span class="hint-sep">abd. radial</span> <span class="hint-sep">·</span> 🧊 ↔️ <span class="hint-sep">aducc. cubital</span></div>
-<div class="hint-row">🪆 <span class="hint-sep">muñeca</span></div>
+<div class="hint-row">✋ ↕️</div>
+<div class="hint-row">📻 ↔️ <span class="hint-sep">·</span> 🧊 ↔️</div>
+<div class="hint-row">🪆</div>
 </div>`,
     hintText:
-      "Muñeca 🪆 · flexión/extensión arriba/abajo · abducción hacia 📻 Radio · aducción hacia 🧊 Cúbito",
+      "Muñeca 🪆: doblar/estirar arriba-abajo · alejarte hacia el pulgar 📻 vs hacia el meñique 🧊",
   },
   {
     id: "a28",
@@ -348,7 +344,7 @@ export const ANATOMY_QUESTIONS = [
 <div class="hint-row">➡️ ♾️🦶5 <span class="hint-sep">·</span> ⚔️14</div>
 </div>`,
     hintText:
-      "Pie 🦶 · retropié: ⬜💀 calcáneo `cal+cráneo` · 🍑👄 astrágalo `ass+trágalo` · mediopié: 🪣 cuboides · 🧑‍🚀 escafoides · 🍰 3 cuñas · antepié: ♾️🦶 5 metatarsianos · ⚔️ 14 falanges",
+      "3 zonas · Atrás (2): ⬜💀 cal + cráneo · 🍑👄 ass + trágalo · Medio (5): 🪣 cubo · 🧑‍🚀 escafandra · 🍰 3 trozos de tarta · Delante: ♾️🦶 5 del puente · ⚔️ 14 de los dedos",
   },
   {
     id: "a29",
@@ -366,11 +362,11 @@ export const ANATOMY_QUESTIONS = [
 <li>Eversión: flexión dorsal, abducción y pronación.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">📥 ⬜💀🪣 <span class="hint-sep">4.º-5.º</span> <span class="hint-sep">recepción</span></div>
-<div class="hint-row">📤 🍑👄🧑‍🚀🍰 <span class="hint-sep">1.º-3.º</span> <span class="hint-sep">propulsión</span></div>
-<div class="hint-row">↕️ dorsal/plantar <span class="hint-sep">·</span> 🔄 sup/pron <span class="hint-sep">·</span> 🛝 inv/evers</div>
+<div class="hint-row">📥 ⬜💀🪣 <span class="hint-sep">·</span> 4–5</div>
+<div class="hint-row">📤 🍑👄🧑‍🚀🍰 <span class="hint-sep">·</span> 1–3</div>
+<div class="hint-row">↕️ <span class="hint-sep">·</span> 🔄 <span class="hint-sep">·</span> 🛝</div>
 </div>`,
     hintText:
-      "Tobillo 🛝 / pisada · pie externo (recepción): calcáneo, cuboides, 4.º-5.º · pie interno (propulsión): astrágalo, escafoides, cuñas, 1.º-3.º · inversión = plantar+aducción+supinación · eversión = dorsal+abducción+pronación (compuestos de 3 movimientos)",
+      "Al pisar: lado externo recibe el impacto (talón+cubo+dedos 4-5) · lado interno empuja (tobillo del pie+navicular+cuñas+1-3) · torcer medial = hundir planta+acercar+palma abajo · torcer lateral = levantar empeine+abrir+palma arriba (3 movimientos cada compuesto)",
   },
 ];
