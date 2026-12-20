@@ -35,9 +35,9 @@
   "q": "a05_q.mp3",
   "a": "a05_a.mp3",
   "qText": "Tipos de cartílago, y un ejemplo.",
-  "aText": "Los tres tipos son cartílago fibroso, rodetes y meniscos. Ejemplos fáciles de recordar: los meniscos de la rodilla, los discos intervertebrales para el cartílago fibroso, y el rodete del hombro o la cadera.",
+  "aText": "3 tipos: cartílago fibroso, rodetes y meniscos. Ejemplos fáciles de recordar: Meniscos: rodilla (el más fácil de recordar). Cartílago fibroso: discos intervertebrales (o sínfisis púbica). Rodetes: hombro o cadera.",
   "qDurationSec": 3.42,
-  "aDurationSec": 15.78
+  "aDurationSec": 19.7
  },
  "a06": {
   "q": "a06_q.mp3",
@@ -67,9 +67,9 @@
   "q": "a09_q.mp3",
   "a": "a09_a.mp3",
   "qText": "Columna vertebral: regiones, vértebras y movimientos.",
-  "aText": "Se divide en 5 regiones. El manual dice que está compuesta por 26 articulaciones, no da un número total de vértebras aparte de las regiones. RegiónVértebrasMovimiento limitado Cervical7Lateralización Dorsal12Extensión Lumbar5Rotación Sacro1 pieza, fusión de 5, Coxis1 pieza, fusión de 3 a 5, El manual no dice «cuántos movimientos tiene» la columna en conjunto. Por región, el movimiento limitado es el de la tabla.",
+  "aText": "5 regiones y 26 articulaciones. Cervical: 7 vértebras, lateralización. Dorsal: 12 vértebras, extensión. Lumbar: 5 vértebras, rotación. Sacro: una pieza, fusión de 5. Coxis: una pieza, fusión de 3 a 5.",
   "qDurationSec": 4.94,
-  "aDurationSec": 34.72
+  "aDurationSec": 23.8
  },
  "a10": {
   "q": "a10_q.mp3",
@@ -107,9 +107,9 @@
   "q": "a14_q.mp3",
   "a": "a14_a.mp3",
   "qText": "¿Quién forma la cintura pélvica?",
-  "aText": "2 huesos ilíacos, el coxis y el sacro. Dos ilíacos, sacro y coxis. Es la misma respuesta: la cintura pélvica está compuesta por 2 huesos ilíacos, el coxis y el sacro.",
+  "aText": "2 huesos ilíacos, sacro y coxis.",
   "qDurationSec": 3.11,
-  "aDurationSec": 15.33
+  "aDurationSec": 3.79
  },
  "a15": {
   "q": "a15_q.mp3",
@@ -147,17 +147,17 @@
   "q": "a19_q.mp3",
   "a": "a19_a.mp3",
   "qText": "Caja torácica: vértebras dorsales, costillas y esternón.",
-  "aText": "Sección: caja torácica, vértebras dorsales, costillas y esternón. 12 vértebras dorsales. Costillas. Partes: cabeza, cuello, tuberosidad y cuerpo. Clasificación. Verdaderas: 7 pares. Falsas: 3 pares. Flotantes: 2 pares. Movimientos de las costillas. Palanca de bomba y asa de cubo. Esternón. Manubrio, cuerpo y apéndice xifoides. Material de referencia, no son preguntas de examen. Las 4 articulaciones: Costotransversa: costilla y apófisis transversa. Costovertebral: costilla y cuerpo vertebral. Costocondral: costilla y cartílago. Esternocondral: esternón y cartílago.",
+  "aText": "Sección: caja torácica, vértebras dorsales, costillas y esternón. 12 vértebras dorsales. Costillas. Partes: cabeza, cuello, tuberosidad y cuerpo. Clasificación. Verdaderas: 7 pares. Falsas: 3 pares. Flotantes: 2 pares. Movimientos de las costillas. Palanca de bomba y asa de cubo. Esternón. Manubrio, cuerpo y apéndice xifoides. Las 4 articulaciones: Costotransversa: costilla y apófisis transversa. Costovertebral: costilla y cuerpo vertebral. Costocondral: costilla y cartílago. Esternocondral: esternón y cartílago.",
   "qDurationSec": 5.25,
-  "aDurationSec": 59.32
+  "aDurationSec": 55.07
  },
  "a20": {
   "q": "a20_q.mp3",
   "a": "a20_a.mp3",
   "qText": "¿Quién forma la cintura escapular?",
-  "aText": "Así lo dice el manual: esternón, 2 clavículas y 2 omóplatos (escápulas).",
+  "aText": "Esternón, 2 clavículas y 2 omóplatos (escápulas).",
   "qDurationSec": 3.11,
-  "aDurationSec": 6.66
+  "aDurationSec": 5.25
  },
  "a21": {
   "q": "a21_q.mp3",
@@ -171,25 +171,25 @@
   "q": "a22_q.mp3",
   "a": "a22_a.mp3",
   "qText": "¿Qué huesos forman la articulación del codo?",
-  "aText": "Así lo dice el manual.",
+  "aText": "Húmero, cúbito y radio.",
   "qDurationSec": 3.74,
-  "aDurationSec": 2.66
+  "aDurationSec": 2.95
  },
  "a23": {
   "q": "a23_q.mp3",
   "a": "a23_a.mp3",
   "qText": "¿Qué huesos forman la articulación de la cadera?",
-  "aText": "Así lo dice el manual.",
+  "aText": "Ilíaco y fémur.",
   "qDurationSec": 3.84,
-  "aDurationSec": 2.66
+  "aDurationSec": 2.53
  },
  "a24": {
   "q": "a24_q.mp3",
   "a": "a24_a.mp3",
   "qText": "¿Qué huesos forman la articulación de la rodilla?",
-  "aText": "Así lo dice el manual: el fémur, la tibia y la rótula.",
+  "aText": "Fémur, tibia y rótula.",
   "qDurationSec": 3.92,
-  "aDurationSec": 4.83
+  "aDurationSec": 3.06
  },
  "a25": {
   "q": "a25_q.mp3",
@@ -227,8 +227,8 @@
   "q": "a29_q.mp3",
   "a": "a29_a.mp3",
   "qText": "La pisada y los movimientos del pie: ¿quién hace la inversión y la eversión?",
-  "aText": "Pisada, según el manual: Pie externo o de recepción: calcáneo, cuboides, cuarto y quinto dedo. Pie interno o de propulsión: astrágalo, escafoides, 3 cuñas y primer, segundo y tercer dedo. Movimientos: flexión dorsal y flexión plantar; supinación y pronación; abducción y aducción. Movimientos compuestos: Inversión: flexión plantar, aducción y supinación. Eversión: flexión dorsal, abducción y pronación. El manual describe de qué se compone cada movimiento. No nombra un hueso que «haga» la inversión o la eversión.",
+  "aText": "Pisada: Pie externo o de recepción: calcáneo, cuboides, cuarto y quinto dedo. Pie interno o de propulsión: astrágalo, escafoides, 3 cuñas y primer, segundo y tercer dedo. Movimientos: flexión dorsal y flexión plantar; supinación y pronación; abducción y aducción. Movimientos compuestos: Inversión: flexión plantar, aducción y supinación. Eversión: flexión dorsal, abducción y pronación.",
   "qDurationSec": 5.54,
-  "aDurationSec": 43.1
+  "aDurationSec": 32.86
  }
 }

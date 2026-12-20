@@ -69,7 +69,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a05",
     section: "planos",
     title: "Tipos de cartílago, y un ejemplo.",
-    answerHtml: `<p>El manual nombra 3 tipos: <strong>cartílago fibroso</strong>, <strong>rodetes</strong> y <strong>meniscos</strong>.</p>
+    answerHtml: `<p>3 tipos: <strong>cartílago fibroso</strong>, <strong>rodetes</strong> y <strong>meniscos</strong>.</p>
 <p>Ejemplos fáciles de recordar:</p>
 <ul>
 <li><strong>Meniscos:</strong> rodilla (el más fácil de recordar).</li>
@@ -135,9 +135,9 @@ export const ANATOMY_QUESTIONS = [
     id: "a09",
     section: "columna",
     title: "Columna vertebral: regiones, vértebras y movimientos.",
-    answerHtml: `<p>Se divide en 5 regiones. El manual dice que está compuesta por 26 articulaciones, no da un número total de vértebras aparte de las regiones.</p>
+    answerHtml: `<p>5 regiones y 26 articulaciones.</p>
 <table>
-<thead><tr><th>Región</th><th>Vértebras</th><th>Movimiento limitado</th></tr></thead>
+<thead><tr><th>Región</th><th>Vértebras</th><th>Movimiento</th></tr></thead>
 <tbody>
 <tr><td>Cervical</td><td>7</td><td>Lateralización</td></tr>
 <tr><td>Dorsal</td><td>12</td><td>Extensión</td></tr>
@@ -145,15 +145,14 @@ export const ANATOMY_QUESTIONS = [
 <tr><td>Sacro</td><td>1 pieza, fusión de 5</td><td>—</td></tr>
 <tr><td>Coxis</td><td>1 pieza, fusión de 3 a 5</td><td>—</td></tr>
 </tbody>
-</table>
-<p>El manual no dice «cuántos movimientos tiene» la columna en conjunto. Por región, el movimiento limitado es el de la tabla.</p>`,
+</table>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🏛️ <span class="hint-sep">5 regiones · 26 articulaciones</span></div>
 <div class="hint-row">🕖7 cerv. <span class="hint-sep">·</span> 🕛12 dors. <span class="hint-sep">·</span> 🕔5 lum. <span class="hint-sep">·</span> ⛪ sacro <span class="hint-sep">·</span> 🐾 coxis</div>
 <div class="hint-row">🚫↔️ cerv. <span class="hint-sep">·</span> 🚫⬆️ dors. <span class="hint-sep">·</span> 🚫🔄 lum.</div>
 </div>`,
     hintText:
-      "Vértebras 🏛️: 5 regiones · cervicales 7, dorsales 12, lumbares 5, sacro (5 fundidas), coxis (3–5 fundidas) · movimiento limitado por zona: cervical → lateralización · dorsal → extensión · lumbar → rotación",
+      "Vértebras 🏛️: 5 regiones · cervicales 7, dorsales 12, lumbares 5, sacro (5 fundidas), coxis (3–5 fundidas) · movimiento por zona: cervical → lateralización · dorsal → extensión · lumbar → rotación",
   },
   {
     id: "a10",
@@ -180,7 +179,7 @@ export const ANATOMY_QUESTIONS = [
     answerHtml: `<p>Compuesta por 12 vértebras.</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🕛 <span class="hint-sep">→</span> 1️⃣2️⃣ <span class="hint-sep">vértebras dorsales</span></div>
-<div class="hint-row">🚫⬆️ <span class="hint-sep">extensión limitada</span></div>
+<div class="hint-row">🚫⬆️ <span class="hint-sep">extensión</span></div>
 </div>`,
     hintText:
       "12 vértebras · mnemotecnia del reloj: a las 12 (hora de comer) · región dorsal = torácica, unida a las costillas",
@@ -222,9 +221,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a14",
     section: "pelvis",
     title: "¿Quién forma la cintura pélvica?",
-    answerHtml: `<p>2 huesos ilíacos, el coxis y el sacro.</p>
-<p>Dos ilíacos, sacro y coxis.</p>
-<p>Es la misma respuesta: la cintura pélvica está compuesta por 2 huesos ilíacos, el coxis y el sacro.</p>`,
+    answerHtml: `<p>2 huesos ilíacos, sacro y coxis.</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🐴🐴 <span class="hint-sep">ilíacos</span> <span class="hint-sep">+</span> ⛪ <span class="hint-sep">sacro</span> <span class="hint-sep">+</span> 🐾 <span class="hint-sep">coxis</span></div>
 </div>`,
@@ -293,7 +290,6 @@ export const ANATOMY_QUESTIONS = [
 <li>Movimientos de las costillas. Palanca de bomba y asa de cubo.</li>
 <li>Esternón. Manubrio, cuerpo y apéndice xifoides.</li>
 </ul>
-<p class="badge-ref">Material de referencia — no son preguntas de examen</p>
 <p>Las 4 articulaciones:</p>
 <ul>
 <li>Costotransversa: costilla + apófisis transversa.</li>
@@ -312,7 +308,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a20",
     section: "escapular",
     title: "¿Quién forma la cintura escapular?",
-    answerHtml: `<p>Así lo dice el manual: esternón, 2 clavículas y 2 omóplatos (escápulas).</p>`,
+    answerHtml: `<p>Esternón, 2 clavículas y 2 omóplatos (escápulas).</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">⭐ <span class="hint-sep">esternón</span> <span class="hint-sep">+</span> 🌺🌺 <span class="hint-sep">clavículas</span> <span class="hint-sep">+</span> 🏃🏃 <span class="hint-sep">escápulas</span></div>
 </div>`,
@@ -334,7 +330,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a22",
     section: "escapular",
     title: "¿Qué huesos forman la articulación del codo?",
-    answerHtml: `<p>Así lo dice el manual.</p>`,
+    answerHtml: `<p>Húmero, cúbito y radio.</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🦾 <span class="hint-sep">codo</span></div>
 <div class="hint-row">💧 <span class="hint-sep">+</span> 📻 <span class="hint-sep">+</span> 🧊</div>
@@ -345,7 +341,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a23",
     section: "escapular",
     title: "¿Qué huesos forman la articulación de la cadera?",
-    answerHtml: `<p>Así lo dice el manual.</p>`,
+    answerHtml: `<p>Ilíaco y fémur.</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">💃 <span class="hint-sep">cadera</span> <span class="hint-sep">·</span> 🐴 <span class="hint-sep">+</span> 🙏🐱</div>
 </div>`,
@@ -355,7 +351,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a24",
     section: "escapular",
     title: "¿Qué huesos forman la articulación de la rodilla?",
-    answerHtml: `<p>Así lo dice el manual: el fémur, la tibia y la rótula.</p>`,
+    answerHtml: `<p>Fémur, tibia y rótula.</p>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🎡 <span class="hint-sep">rodilla</span></div>
 <div class="hint-row">🙏🐱 <span class="hint-sep">+</span> 🍵 <span class="hint-sep">+</span> 🎡 <span class="hint-sep">·</span> 🚫🍐</div>
@@ -427,7 +423,7 @@ export const ANATOMY_QUESTIONS = [
     id: "a29",
     section: "mano-pie",
     title: "La pisada y los movimientos del pie: ¿quién hace la inversión y la eversión?",
-    answerHtml: `<p><strong>Pisada, según el manual:</strong></p>
+    answerHtml: `<p><strong>Pisada:</strong></p>
 <ul>
 <li>Pie externo o de recepción: calcáneo, cuboides, 4.º y 5.º dedo.</li>
 <li>Pie interno o de propulsión: astrágalo, escafoides, 3 cuñas y 1.º, 2.º y 3.º dedo.</li>
@@ -437,8 +433,7 @@ export const ANATOMY_QUESTIONS = [
 <ul>
 <li>Inversión: flexión plantar, aducción y supinación.</li>
 <li>Eversión: flexión dorsal, abducción y pronación.</li>
-</ul>
-<p>El manual describe de qué se compone cada movimiento. No nombra un hueso que «haga» la inversión o la eversión.</p>`,
+</ul>`,
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">📥 ⬜💀🪣 <span class="hint-sep">4.º-5.º</span> <span class="hint-sep">recepción</span></div>
 <div class="hint-row">📤 🍑👄🧑‍🚀🍰 <span class="hint-sep">1.º-3.º</span> <span class="hint-sep">propulsión</span></div>
