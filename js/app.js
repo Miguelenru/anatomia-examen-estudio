@@ -328,6 +328,17 @@ function hintCycle(_maxLevel, id, bucket) {
   return next;
 }
 
+function updateAnatomyCardMasteryUi(card, id) {
+  const mastery = state.anatomy.mastery[id] || "";
+  if (mastery) card.dataset.mastery = mastery;
+  else delete card.dataset.mastery;
+  card.querySelectorAll("[data-mastery-footer] [data-mastery]").forEach((btn) => {
+    const val = btn.dataset.mastery;
+    btn.classList.toggle("known", val === "known" && mastery === "known");
+    btn.classList.toggle("review", val === "review" && mastery === "review");
+  });
+}
+
 function renderAnatomyProgress() {
   const total = ANATOMY_QUESTIONS.length;
   const known = countAnatomyMastery("known");
@@ -382,10 +393,12 @@ function renderAnatomy() {
     const showHint = state.anatomy.showAllSymbols ? Math.max(hint, 1) : hint;
 
     const flipped = revealed;
-    const masteryBtns = `<div class="mastery-btns">
+    const masteryBtns = `<footer class="flashcard-mastery-footer" data-mastery-footer aria-label="Dominio de la tarjeta">
+          <div class="mastery-btns">
             <button type="button" class="btn ${mastery === "known" ? "known" : ""}" data-mastery="known">✅ Lo sé</button>
             <button type="button" class="btn ${mastery === "review" ? "review" : ""}" data-mastery="review">🔁 Repasar</button>
-          </div>`;
+          </div>
+        </footer>`;
 
     const card = document.createElement("article");
     card.className = `q-card flashcard${flipped ? " is-flipped" : ""}`;
@@ -421,7 +434,6 @@ function renderAnatomy() {
               <button type="button" class="fc-flip-btn" data-flip aria-expanded="${flipped ? "true" : "false"}">
                 <span class="flip-cue">Toca para ver respuesta</span>
               </button>
-              ${masteryBtns}
             </footer>
           </div>
           <div class="flashcard-face flashcard-back">
@@ -441,11 +453,11 @@ function renderAnatomy() {
               <button type="button" class="fc-flip-btn fc-flip-btn-back" data-flip aria-expanded="true">
                 <span class="flip-cue">Toca para volver</span>
               </button>
-              ${masteryBtns}
             </footer>
           </div>
         </div>
-      </div>`;
+      </div>
+      ${masteryBtns}`;
     root.appendChild(card);
   });
 
@@ -689,17 +701,34 @@ function handleCardClick(e, kind) {
 
   if (e.target.closest("[data-mastery]")) {
     e.stopPropagation();
-    const val = e.target.closest("[data-mastery]").dataset.mastery;
-    bucket.mastery[id] = bucket.mastery[id] === val ? "" : val;
+    e.preventDefault();
+    const masteryBtn = e.target.closest("[data-mastery]");
+    if (masteryBtn instanceof HTMLElement) masteryBtn.blur();
+    const val = masteryBtn.dataset.mastery;
+    const prev = bucket.mastery[id] || "";
+    bucket.mastery[id] = prev === val ? "" : val;
     saveMastery(kind);
-    render();
+    if (kind === "anatomy") {
+      updateAnatomyCardMasteryUi(card, id);
+      renderAnatomyProgress();
+      if (state.anatomy.reviewOnly && bucket.mastery[id] !== "review") {
+        renderAnatomy();
+      }
+    } else {
+      renderProtocol();
+    }
     return;
   }
 
   if (kind === "anatomy" && e.target.closest("[data-flip]")) {
+    e.stopPropagation();
+    e.preventDefault();
     if (bucket.revealed.has(id)) bucket.revealed.delete(id);
     else bucket.revealed.add(id);
-    render();
+    card.classList.toggle("is-flipped", bucket.revealed.has(id));
+    card.querySelectorAll("[data-flip]").forEach((flipBtn) => {
+      flipBtn.setAttribute("aria-expanded", bucket.revealed.has(id) ? "true" : "false");
+    });
     return;
   }
 

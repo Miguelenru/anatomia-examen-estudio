@@ -101,6 +101,77 @@ async function assertHintCycle(page, card, label) {
   }
 }
 
+async function assertAnatomyMasteryFooter(page, card, label) {
+  const masteryFooters = await card.locator("[data-mastery-footer]").count();
+  if (masteryFooters !== 1) {
+    throw new Error(`${label}: expected exactly one static mastery footer, got ${masteryFooters}`);
+  }
+  const inFlipFaces = await card.locator(".flashcard-inner [data-mastery]").count();
+  if (inFlipFaces !== 0) {
+    throw new Error(`${label}: mastery buttons must not live inside the flipping face`);
+  }
+
+  await card.locator(".flashcard-front [data-flip]").click();
+  await page.waitForTimeout(400);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: flip to back failed before mastery test`);
+  }
+
+  const footer = card.locator("[data-mastery-footer]");
+  const footerBoxOnCard = () =>
+    footer.evaluate((el) => {
+      const host = el.closest(".flashcard");
+      if (!host) return null;
+      const er = el.getBoundingClientRect();
+      const hr = host.getBoundingClientRect();
+      return { relX: er.left - hr.left, relY: er.top - hr.top, w: er.width, h: er.height };
+    });
+  const boxFlipped = await footerBoxOnCard();
+  if (!boxFlipped || boxFlipped.h < 20) {
+    throw new Error(`${label}: mastery footer not visible on back`);
+  }
+
+  const order = await footer.locator("[data-mastery]").evaluateAll((btns) =>
+    btns.map((b) => b.dataset.mastery)
+  );
+  if (order[0] !== "known" || order[1] !== "review") {
+    throw new Error(`${label}: expected Lo sé then Repasar order, got ${order.join(",")}`);
+  }
+
+  await footer.locator('[data-mastery="review"]').click();
+  await page.waitForTimeout(150);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: Repasar click on back must not unflip card`);
+  }
+  const reviewActive = await footer.locator('[data-mastery="review"].review').count();
+  if (reviewActive !== 1) throw new Error(`${label}: Repasar active state missing while flipped`);
+  if ((await card.getAttribute("data-mastery")) !== "review") {
+    throw new Error(`${label}: card data-mastery not updated while flipped`);
+  }
+
+  const boxAfter = await footerBoxOnCard();
+  if (
+    !boxAfter ||
+    Math.abs(boxAfter.relX - boxFlipped.relX) > 2 ||
+    Math.abs(boxAfter.relY - boxFlipped.relY) > 2 ||
+    Math.abs(boxAfter.w - boxFlipped.w) > 2
+  ) {
+    throw new Error(`${label}: mastery footer moved relative to card after Repasar click`);
+  }
+
+  await footer.locator('[data-mastery="review"]').click();
+  await page.waitForTimeout(100);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: toggling Repasar off must not unflip card`);
+  }
+
+  await card.locator(".flashcard-back [data-flip]").click();
+  await page.waitForTimeout(400);
+  if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: flip back to front after mastery test failed`);
+  }
+}
+
 async function assertAnatomyFlip(card, label) {
   const flippedBefore = await card.evaluate((el) => el.classList.contains("is-flipped"));
   if (flippedBefore) throw new Error(`${label}: expected front before flip test`);
@@ -412,6 +483,8 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await assertHintCycle(page, cards.first(), `${label} anatomía`);
   await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
+  await assertAnatomyMasteryFooter(page, cards.first(), `${label} anatomía mastery`);
+  results.push(`${label} anatomía: static mastery footer OK`);
 
   const audioBtnCount = await page.locator("#anatomy-card-list [data-audio]").count();
   if (audioBtnCount !== EXPECTED_ANATOMY_MP3) {
