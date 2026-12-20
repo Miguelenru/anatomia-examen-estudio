@@ -69,14 +69,20 @@ export const ANATOMY_QUESTIONS = [
     id: "a05",
     section: "planos",
     title: "Tipos de cartílago, y un ejemplo.",
-    answerHtml: `<p>El manual dice: 3 tipos, cartílago fibroso, rodetes o meniscos. No da un ejemplo aparte de esos nombres.</p>`,
+    answerHtml: `<p>El manual nombra 3 tipos: <strong>cartílago fibroso</strong>, <strong>rodetes</strong> y <strong>meniscos</strong>.</p>
+<p>Ejemplos fáciles de recordar:</p>
+<ul>
+<li><strong>Meniscos:</strong> rodilla (el más fácil de recordar).</li>
+<li><strong>Cartílago fibroso:</strong> discos intervertebrales (o sínfisis púbica).</li>
+<li><strong>Rodetes:</strong> hombro o cadera.</li>
+</ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row"><span class="hint-lbl">1</span> 🧵 <span class="hint-sep">fibroso</span></div>
-<div class="hint-row"><span class="hint-lbl">2</span> 🍩 <span class="hint-sep">rodetes / meniscos</span></div>
-<div class="hint-row"><span class="hint-lbl">3</span> 🌙 <span class="hint-sep">(3 tipos en el manual)</span></div>
+<div class="hint-row"><span class="hint-lbl">1</span> 🧵 <span class="hint-sep">fibroso · discos</span></div>
+<div class="hint-row"><span class="hint-lbl">2</span> 🍩 <span class="hint-sep">rodetes · hombro/cadera</span></div>
+<div class="hint-row"><span class="hint-lbl">3</span> 🌙 <span class="hint-sep">meniscos → rodilla</span></div>
 </div>`,
     hintText:
-      "Tres tipos en el manual: cartílago fibroso (hilo resistente) · rodetes o meniscos (aro que rodea) · y el tercer tipo nombrado en clase (media luna amortiguadora)",
+      "Tres tipos: cartílago fibroso (discos intervertebrales) · rodetes (hombro o cadera) · meniscos → rodilla (el más fácil de recordar)",
   },
   {
     id: "a06",
