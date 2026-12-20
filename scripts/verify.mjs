@@ -1,6 +1,27 @@
-import { chromium, devices } from "playwright";
+import { chromium } from "playwright";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, "..");
 const BASE = process.env.BASE_URL || "http://127.0.0.1:8080";
+
+function assertAudioAssets(results) {
+  const audioDir = path.join(ROOT, "assets/audio/anatomy");
+  const manifestPath = path.join(audioDir, "manifest.json");
+  if (!fs.existsSync(manifestPath)) throw new Error("missing assets/audio/anatomy/manifest.json");
+  const missing = [];
+  for (let i = 1; i <= 29; i++) {
+    const id = `a${String(i).padStart(2, "0")}`;
+    for (const suffix of ["q", "a"]) {
+      const fp = path.join(audioDir, `${id}_${suffix}.mp3`);
+      if (!fs.existsSync(fp)) missing.push(`${id}_${suffix}.mp3`);
+    }
+  }
+  if (missing.length) throw new Error(`missing MP3 files: ${missing.join(", ")}`);
+  results.push(`audio assets: 58 MP3 + manifest.json OK`);
+}
 
 async function assertHintCycle(page, card, label) {
   const hintBtn = card.locator("[data-hint]");
@@ -97,6 +118,36 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await assertHintCycle(page, cards.first(), `${label} anatomía`);
   await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
+
+  const audioBtnCount = await page.locator("#anatomy-card-list [data-audio]").count();
+  if (audioBtnCount !== 58) {
+    throw new Error(`${label}: expected 58 per-card audio buttons (29×2), got ${audioBtnCount}`);
+  }
+  results.push(`${label} anatomía: ${audioBtnCount} audio buttons`);
+
+  const audioBar = page.locator("#anatomy-audio-bar");
+  if ((await audioBar.count()) !== 1) throw new Error(`${label}: anatomy progressive audio bar missing`);
+  const barBox = await audioBar.boundingBox();
+  if (!barBox || barBox.height < 20) throw new Error(`${label}: audio bar not visible`);
+  results.push(`${label} audio player bar OK`);
+
+  const firstCard = cards.first();
+  await firstCard.locator("[data-audio='q']").click();
+  await page.waitForTimeout(200);
+  if (await firstCard.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: audio pregunta click must not flip card`);
+  }
+  const qPlaying = await firstCard.locator("[data-audio='q'].is-playing").count();
+  if (qPlaying !== 1) throw new Error(`${label}: pregunta audio button should show playing state`);
+  await firstCard.locator("[data-audio='q']").click();
+  await page.waitForTimeout(150);
+  if ((await firstCard.locator("[data-audio='q'].is-playing").count()) !== 0) {
+    throw new Error(`${label}: second audio click should pause`);
+  }
+  if (await firstCard.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: audio toggle must not flip card`);
+  }
+  results.push(`${label} card audio no-flip OK`);
 
   const planosCard = page.locator('.q-card[data-id="a01"]');
   await planosCard.locator("[data-hint]").click();
@@ -230,8 +281,9 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 }
 
 async function run() {
-  const browser = await chromium.launch();
   const results = [];
+  assertAudioAssets(results);
+  const browser = await chromium.launch();
   const consoleErrors = [];
 
   await runViewport(browser, {

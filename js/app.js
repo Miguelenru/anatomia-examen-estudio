@@ -1,5 +1,6 @@
 import { ANATOMY_QUESTIONS, ANATOMY_SECTIONS } from "./anatomy-data.js";
 import { ANATOMY_ANSWER_IMAGES } from "./anatomy-images.js";
+import { anatomyAudio, THINK_PAUSE_SEC } from "./anatomy-audio.js";
 import { PROTOCOL_CARDS } from "./protocol-data.js";
 
 const STORAGE = {
@@ -78,6 +79,80 @@ function sectionLabel(id) {
   return ANATOMY_SECTIONS.find((s) => s.id === id)?.label ?? id;
 }
 
+const anatomyById = Object.fromEntries(ANATOMY_QUESTIONS.map((q) => [q.id, q]));
+
+function getThinkPauseSec() {
+  const key = document.getElementById("audio-think-pause")?.value || "medium";
+  return THINK_PAUSE_SEC[key] ?? THINK_PAUSE_SEC.medium;
+}
+
+function getAudioPlaybackRate() {
+  const raw = document.getElementById("audio-speed")?.value || "1";
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : 1;
+}
+
+/** Visible anatomy card ids in current deck order (respects section + solo repasar filters). */
+function getVisibleAnatomyIds() {
+  const ids = [];
+  state.anatomy.order.forEach((id) => {
+    const q = anatomyById[id];
+    if (!q) return;
+    if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return;
+    const mastery = state.anatomy.mastery[id] || "";
+    if (state.anatomy.reviewOnly && mastery !== "review") return;
+    ids.push(id);
+  });
+  return ids;
+}
+
+function updateAnatomyAudioUi() {
+  const highlight = anatomyAudio.highlightCardId;
+  document.querySelectorAll("#anatomy-card-list .q-card.flashcard").forEach((card) => {
+    const playingQ = anatomyAudio.isPlayingKey(anatomyAudio.keyFor(card.dataset.id, "q"));
+    const playingA = anatomyAudio.isPlayingKey(anatomyAudio.keyFor(card.dataset.id, "a"));
+    card.classList.toggle("is-audio-active", highlight === card.dataset.id);
+    card.querySelector("[data-audio='q']")?.classList.toggle("is-playing", playingQ);
+    card.querySelector("[data-audio='a']")?.classList.toggle("is-playing", playingA);
+  });
+
+  const playBtn = document.getElementById("audio-play-pause");
+  if (playBtn) {
+    playBtn.textContent = anatomyAudio.isProgressivePlaying() ? "⏸ Pausa" : "▶ Repaso";
+    playBtn.setAttribute("aria-pressed", anatomyAudio.isProgressivePlaying() ? "true" : "false");
+  }
+
+  const phaseEl = document.getElementById("audio-phase-label");
+  if (phaseEl) phaseEl.textContent = anatomyAudio.phaseLabel();
+
+  const labelEl = document.getElementById("audio-card-label");
+  const p = anatomyAudio.progressive;
+  if (labelEl) {
+    if (p && p.cardIds.length) {
+      const id = p.cardIds[p.index];
+      const q = anatomyById[id];
+      const pos = p.index + 1;
+      const total = p.cardIds.length;
+      labelEl.textContent = q ? `${pos}/${total} · ${q.title}` : `${pos}/${total}`;
+    } else if (highlight) {
+      const q = anatomyById[highlight];
+      labelEl.textContent = q?.title ?? "—";
+    } else {
+      labelEl.textContent = "—";
+    }
+  }
+
+  const meter = document.getElementById("audio-think-meter");
+  const fill = document.getElementById("audio-think-fill");
+  const showThink = anatomyAudio.isProgressivePlaying() && p?.phase === "think";
+  if (meter) meter.hidden = !showThink;
+  if (fill && showThink) {
+    fill.style.width = `${Math.round(anatomyAudio.thinkProgress() * 100)}%`;
+  } else if (fill) {
+    fill.style.width = "0%";
+  }
+}
+
 function anatomyFiguresHtml(questionId) {
   const images = ANATOMY_ANSWER_IMAGES[questionId];
   if (!images?.length) return "";
@@ -98,6 +173,9 @@ function getTabFromHash() {
 }
 
 function setTab(tab) {
+  if (tab !== TABS.anatomia && state.tab === TABS.anatomia) {
+    anatomyAudio.stopAll();
+  }
   state.tab = tab;
   location.hash = tab;
   document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
@@ -199,6 +277,7 @@ function renderAnatomy() {
               ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
               ${showHint >= 2 ? `<div class="hint-text"><span class="k">MNEMOTÉCNICA</span>${q.hintText}</div>` : ""}
             </div>
+            <button type="button" class="btn btn-audio-card" data-audio="q" aria-label="Escuchar pregunta">🔊 Pregunta</button>
             <button type="button" class="flashcard-flip-zone" data-flip aria-expanded="${flipped ? "true" : "false"}">
               <span class="flip-cue">Toca para dar la vuelta · ver respuesta</span>
             </button>
@@ -210,6 +289,7 @@ function renderAnatomy() {
               <h2 class="q-title q-title-back">${q.title}</h2>
             </div>
             <div class="answer-content flashcard-answer">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
+            <button type="button" class="btn btn-audio-card" data-audio="a" aria-label="Escuchar respuesta">🔊 Respuesta</button>
             <button type="button" class="flashcard-flip-zone flashcard-flip-zone-back" data-flip aria-expanded="true">
               <span class="flip-cue">Toca para volver · pregunta</span>
             </button>
@@ -223,7 +303,9 @@ function renderAnatomy() {
   if (n === 0) {
     root.innerHTML = `<p class="empty-state">No hay tarjetas con este filtro. Prueba «Todas» o desactiva «Solo repasar».</p>`;
   }
+  anatomyAudio.syncProgressiveCardIds(getVisibleAnatomyIds());
   renderAnatomyProgress();
+  updateAnatomyAudioUi();
 }
 
 function renderProtocol() {
@@ -343,6 +425,35 @@ function bindEvents() {
     }
   });
 
+  document.getElementById("anatomy-audio-bar")?.addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    const visible = getVisibleAnatomyIds();
+    const thinkSec = getThinkPauseSec();
+    const rate = getAudioPlaybackRate();
+    anatomyAudio.setPlaybackRate(rate);
+
+    if (t.id === "audio-play-pause") {
+      anatomyAudio.toggleProgressivePlayback({ cardIds: visible, thinkSec, rate, startIndex: 0 });
+      updateAnatomyAudioUi();
+    } else if (t.id === "audio-prev") {
+      anatomyAudio.progressivePrev();
+      updateAnatomyAudioUi();
+    } else if (t.id === "audio-next") {
+      anatomyAudio.progressiveNext();
+      updateAnatomyAudioUi();
+    }
+  });
+
+  document.getElementById("audio-think-pause")?.addEventListener("change", (e) => {
+    const thinkSec = THINK_PAUSE_SEC[e.target.value] ?? THINK_PAUSE_SEC.medium;
+    anatomyAudio.updateThinkSec(thinkSec);
+  });
+
+  document.getElementById("audio-speed")?.addEventListener("change", () => {
+    anatomyAudio.setPlaybackRate(getAudioPlaybackRate());
+  });
+
   document.getElementById("protocol-toolbar")?.addEventListener("click", (e) => {
     const id = e.target.id;
     if (id === "btn-hide-all-p") {
@@ -375,6 +486,13 @@ function handleCardClick(e, kind) {
   if (e.target.closest(".study-diagram")) {
     e.stopPropagation();
     e.target.closest(".answer-figure")?.classList.toggle("is-expanded");
+    return;
+  }
+
+  if (kind === "anatomy" && e.target.closest("[data-audio]")) {
+    e.stopPropagation();
+    const part = e.target.closest("[data-audio]").dataset.audio;
+    anatomyAudio.toggleCardClip(id, part);
     return;
   }
 
@@ -414,6 +532,7 @@ function handleCardClick(e, kind) {
 
 function init() {
   loadSavedOrder();
+  anatomyAudio.onChange(updateAnatomyAudioUi);
   bindEvents();
   setTab(getTabFromHash());
 }
