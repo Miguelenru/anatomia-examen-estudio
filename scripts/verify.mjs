@@ -341,7 +341,7 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
   if (planosHtml.includes("🌀") || planosHtml.includes("🪞")) {
     throw new Error(`${label}: planos card still has old confusing icons`);
   }
-  if (!planosHtml.includes("✂️")) throw new Error(`${label}: planos missing transversal scissors icon`);
+  if (!planosHtml.includes("👠👁️🧂")) throw new Error(`${label}: planos missing trans+ver+sal mnemonic icons`);
 
   await page.locator("#btn-show-all-a").click();
   await page.waitForTimeout(500);

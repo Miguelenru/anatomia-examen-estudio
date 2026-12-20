@@ -21,11 +21,11 @@ export const ANATOMY_QUESTIONS = [
     hintIcon: `<div class="hint-rows">
 <div class="hint-row"><span class="hint-lbl">Sagital</span> 🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 💪🦵</div>
 <div class="hint-row"><span class="hint-lbl">Frontal</span> 👑 <span class="hint-sep">→</span> 👤|🔙 <span class="hint-sep">·</span> 🦅↔️ <span class="hint-sep">·</span> 🧍↘️</div>
-<div class="hint-row"><span class="hint-lbl">Transv.</span> ✂️➖ <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
+<div class="hint-row">👠👁️🧂 <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
 </div>`,
     hintText: `<span class="hint-row-text"><strong>Sagital:</strong> 🏹 Sagitario / flecha que corta de perfil · divide en derecha e izquierda · 💪🦵 flexión y extensión (doblar y estirar adelante/atrás).</span>
 <span class="hint-row-text"><strong>Frontal (coronal):</strong> 👑 corona / de frente · divide en anterior/delante y posterior/detrás · 🦅↔️ abducción (abrir/alejar extremidades) · 🧍↘️ aducción e inclinación lateral del tronco.</span>
-<span class="hint-row-text"><strong>Transversal (horizontal):</strong> ✂️➖ corte horizontal por la cintura · divide en superior/arriba e inferior/abajo · 🔄🧭 rotación interna y externa (girar sobre el eje).</span>`,
+<span class="hint-row-text">👠👁️🧂 trans + ver + sal · corte por la cintura (arriba/abajo) · girar sobre el eje</span>`,
   },
   {
     id: "a02",
