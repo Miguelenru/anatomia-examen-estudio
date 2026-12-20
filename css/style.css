@@ -1259,6 +1259,28 @@ main {
   color: var(--muted);
 }
 
+.empty-state-card {
+  grid-column: 1 / -1;
+  max-width: 28rem;
+  margin: 0.5rem auto;
+  padding: 1.25rem 1.35rem;
+  background: var(--card-bg, #fffdf8);
+  border: 2px solid var(--cream-border);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: 3px 3px 0 rgba(24, 20, 16, 0.08);
+  color: var(--ink, #2a2520);
+}
+
+.empty-state-card p {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.empty-state-card .btn {
+  width: 100%;
+}
+
 @media (max-width: 600px) {
   .toolbar {
     padding: 0.5rem 0.65rem;
