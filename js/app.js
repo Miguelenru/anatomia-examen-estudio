@@ -192,6 +192,12 @@ function hintBtnLabel(level) {
   return HINT_BTN_LABELS[Math.min(Math.max(level, 0), 2)] ?? HINT_BTN_LABELS[0];
 }
 
+function anatomyHintAriaLabel(level) {
+  if (level === 1) return "Mostrar mnemotecnia";
+  if (level === 2) return "Ocultar pistas";
+  return "Mostrar iconos de pista";
+}
+
 function hintCycle(_maxLevel, id, bucket) {
   const cur = bucket.hintLevel[id] || 0;
   const next = cur >= 2 ? 0 : cur + 1;
@@ -263,37 +269,56 @@ function renderAnatomy() {
     card.dataset.id = id;
     if (mastery) card.dataset.mastery = mastery;
 
+    const hintLabel = anatomyHintAriaLabel(hint);
+    const hintActive = showHint > 0;
+
     card.innerHTML = `
       <div class="flashcard-scene">
         <div class="flashcard-inner">
           <div class="flashcard-face flashcard-front">
-            <div class="q-card-header">
-              <span class="section-tag">${sectionLabel(q.section)}</span>
-              <span class="q-num">${n}</span>
-              <h2 class="q-title">${q.title}</h2>
-              <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
+            <header class="fc-header fc-header-band">
+              <div class="fc-header-left">
+                <span class="section-tag">${sectionLabel(q.section)}</span>
+                <span class="q-num q-num-pill" aria-label="Tarjeta ${n}">#${n}</span>
+              </div>
+              <div class="fc-header-actions">
+                <button type="button" class="fc-icon-btn hint-btn${hintActive ? " is-hint-active" : ""}" data-hint aria-label="${hintLabel}" title="${hintLabel}">💡</button>
+                <button type="button" class="fc-icon-btn btn-audio-card" data-audio="q" aria-label="Escuchar pregunta" title="Escuchar pregunta">🔊</button>
+              </div>
+            </header>
+            <div class="fc-body">
+              <h2 class="fc-question">${q.title}</h2>
+              <div class="hint-panel fc-hint${showHint > 0 ? " visible" : ""}" data-hint-panel>
+                ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
+                ${showHint >= 2 ? `<div class="hint-text"><span class="k">MNEMOTÉCNICA</span>${q.hintText}</div>` : ""}
+              </div>
             </div>
-            <div class="hint-panel ${showHint > 0 ? "visible" : ""}" data-hint-panel>
-              ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
-              ${showHint >= 2 ? `<div class="hint-text"><span class="k">MNEMOTÉCNICA</span>${q.hintText}</div>` : ""}
-            </div>
-            <button type="button" class="btn btn-audio-card" data-audio="q" aria-label="Escuchar pregunta">🔊 Pregunta</button>
-            <button type="button" class="flashcard-flip-zone" data-flip aria-expanded="${flipped ? "true" : "false"}">
-              <span class="flip-cue">Toca para dar la vuelta · ver respuesta</span>
-            </button>
-            <div class="card-actions card-actions-front">${masteryBtns}</div>
+            <footer class="fc-footer">
+              <button type="button" class="fc-flip-btn" data-flip aria-expanded="${flipped ? "true" : "false"}">
+                <span class="flip-cue">Toca para ver respuesta</span>
+              </button>
+              ${masteryBtns}
+            </footer>
           </div>
           <div class="flashcard-face flashcard-back">
-            <div class="flashcard-back-head">
-              <span class="section-tag">${sectionLabel(q.section)}</span>
-              <h2 class="q-title q-title-back">${q.title}</h2>
+            <header class="fc-header fc-header-band flashcard-back-head">
+              <div class="fc-header-left">
+                <span class="section-tag">${sectionLabel(q.section)}</span>
+                <span class="q-num q-num-pill" aria-label="Tarjeta ${n}">#${n}</span>
+              </div>
+              <div class="fc-header-actions">
+                <button type="button" class="fc-icon-btn btn-audio-card" data-audio="a" aria-label="Escuchar respuesta" title="Escuchar respuesta">🔊</button>
+              </div>
+            </header>
+            <div class="fc-body fc-body-back">
+              <div class="answer-content flashcard-answer">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
             </div>
-            <div class="answer-content flashcard-answer">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
-            <button type="button" class="btn btn-audio-card" data-audio="a" aria-label="Escuchar respuesta">🔊 Respuesta</button>
-            <button type="button" class="flashcard-flip-zone flashcard-flip-zone-back" data-flip aria-expanded="true">
-              <span class="flip-cue">Toca para volver · pregunta</span>
-            </button>
-            <div class="card-actions card-actions-back">${masteryBtns}</div>
+            <footer class="fc-footer">
+              <button type="button" class="fc-flip-btn fc-flip-btn-back" data-flip aria-expanded="true">
+                <span class="flip-cue">Toca para volver</span>
+              </button>
+              ${masteryBtns}
+            </footer>
           </div>
         </div>
       </div>`;
