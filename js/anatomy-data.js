@@ -19,11 +19,11 @@ export const ANATOMY_QUESTIONS = [
 <li><strong>Plano transversal.</strong> Divide el cuerpo en superior e inferior. Extremidades: rotación externa e interna. Tronco y cuello: rotación derecha e izquierda.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 💪🦵</div>
-<div class="hint-row">👑 <span class="hint-sep">→</span> 👤|🔙 <span class="hint-sep">·</span> 🦅↔️ <span class="hint-sep">·</span> 🧍↘️</div>
-<div class="hint-row">✂️➖ <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
+<div class="hint-row">🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 🏋️ + 💇‍♀️</div>
+<div class="hint-row">🍈🍈 <span class="hint-sep">→</span> ⏪|⚰️ <span class="hint-sep">·</span> 🛸↔️🧲 <span class="hint-sep">·</span> TILDI</div>
+<div class="hint-row">👠👁️🧂 <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 😄 Elena RIE · TC RDI</div>
 </div>`,
-    hintText: `🏹 Flecha de perfil: divide lados, doblar/estirar adelante-atrás · 👑 Corona de frente: delante/detrás, abrir/cerrar y ladearte · ✂️ Corte por la cintura: arriba/abajo, girar sobre el eje`,
+    hintText: `🏹 Flecha de perfil (⬅️|➡️): 🏋️ deporte en el suelo + 💇‍♀️ pelo largo en peluquería · 🍈🍈 Desnudo de frente (⏪ antes / ⚰️ post mortem): 🛸 aliens ↔️ 🧲 imán · TILDI · 👠👁️🧂 trans + ver + sal (⬆️/⬇️ corte por la cintura): 😄 Elena RIE · TC RDI`,
   },
   {
     id: "a02",
