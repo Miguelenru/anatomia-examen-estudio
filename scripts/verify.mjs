@@ -18,6 +18,10 @@ async function assertHintCycle(page, card, label) {
   const lbl1 = (await hintBtn.innerText()).trim();
   if (!lbl1.includes("Ver claves")) throw new Error(`${label}: expected Ver claves after step 1, got ${lbl1}`);
 
+  if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: hint click must not flip card`);
+  }
+
   await hintBtn.click();
   if ((await hintText.count()) !== 1) throw new Error(`${label}: hint step 2 text missing`);
   const lbl2 = (await hintBtn.innerText()).trim();
@@ -29,6 +33,30 @@ async function assertHintCycle(page, card, label) {
   }
   const lbl0 = (await hintBtn.innerText()).trim();
   if (!lbl0.includes("Ver iconos")) throw new Error(`${label}: expected Ver iconos after reset, got ${lbl0}`);
+
+  if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: hint cycle must leave card on front`);
+  }
+}
+
+async function assertAnatomyFlip(card, label) {
+  const flippedBefore = await card.evaluate((el) => el.classList.contains("is-flipped"));
+  if (flippedBefore) throw new Error(`${label}: expected front before flip test`);
+
+  await card.locator(".flashcard-front [data-flip]").click();
+  await card.page().waitForTimeout(400);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: flip to back failed`);
+  }
+  if ((await card.locator(".flashcard-back .answer-content").count()) !== 1) {
+    throw new Error(`${label}: back answer missing after flip`);
+  }
+
+  await card.locator(".flashcard-back [data-flip]").click();
+  await card.page().waitForTimeout(400);
+  if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: flip back to front failed`);
+  }
 }
 
 async function run() {
@@ -46,17 +74,35 @@ async function run() {
 
     await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
 
-    const cards = page.locator("#anatomy-card-list .q-card");
+    const cards = page.locator("#anatomy-card-list .q-card.flashcard");
     await cards.first().waitFor();
     const countA = await cards.count();
-    if (countA !== 29) throw new Error(`${label}: expected 29 anatomy cards, got ${countA}`);
-    results.push(`${label} anatomía: ${countA} tarjetas`);
+    if (countA !== 29) throw new Error(`${label}: expected 29 anatomy flashcards, got ${countA}`);
+    results.push(`${label} anatomía: ${countA} flashcards`);
+
+    await assertHintCycle(page, cards.first(), `${label} anatomía`);
+    await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
+
+    const planosCard = page.locator('.q-card[data-id="a01"]');
+    await planosCard.locator("[data-hint]").click();
+    const planosHtml = await planosCard.locator(".hint-icons").innerHTML();
+    if (planosHtml.includes("🌀") || planosHtml.includes("🪞")) {
+      throw new Error(`${label}: planos card still has old confusing icons`);
+    }
+    if (!planosHtml.includes("✂️")) throw new Error(`${label}: planos missing transversal scissors icon`);
 
     await page.locator("#btn-show-all-a").click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
+    await page.evaluate(async () => {
+      const cards = [...document.querySelectorAll("#anatomy-card-list .flashcard")];
+      for (const c of cards) {
+        c.scrollIntoView({ block: "center" });
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    });
 
     const imgOk = await page.evaluate(async () => {
-      const imgs = [...document.querySelectorAll("#anatomy-card-list .answer-figure img")];
+      const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
       if (imgs.length < 20) return false;
       const waitImg = (img, ms) =>
         new Promise((resolve, reject) => {
@@ -80,18 +126,18 @@ async function run() {
     });
     if (!imgOk) throw new Error(`${label}: anatomy answer images failed to load`);
 
-    await assertHintCycle(page, cards.first(), `${label} anatomía`);
-
-    const planosCard = page.locator('.q-card[data-id="a01"]');
-    await planosCard.locator("[data-hint]").click();
-    const planosHtml = await planosCard.locator(".hint-icons").innerHTML();
-    if (planosHtml.includes("🌀") || planosHtml.includes("🪞")) {
-      throw new Error(`${label}: planos card still has old confusing icons`);
+    const maxDiagramH = label === "mobile" ? 221 : 261;
+    const diagramSizing = await page.evaluate((limit) => {
+      const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
+      const oversize = imgs.filter((img) => img.getBoundingClientRect().height > limit + 2);
+      return oversize.length;
+    }, maxDiagramH);
+    if (diagramSizing > 0) {
+      throw new Error(`${label}: ${diagramSizing} anatomy diagrams exceed compact max-height`);
     }
-    if (!planosHtml.includes("✂️")) throw new Error(`${label}: planos missing transversal scissors icon`);
 
     await page.locator("#btn-hide-all-a").click();
-    await page.locator("#btn-show-all-a").click();
+    await page.waitForTimeout(200);
 
     await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
     const pcards = page.locator("#protocol-card-list .q-card");
@@ -99,6 +145,9 @@ async function run() {
     const countP = await pcards.count();
     if (countP !== 34) throw new Error(`${label}: expected 34 protocol fichas, got ${countP}`);
     results.push(`${label} protocolo: ${countP} fichas`);
+
+    const protocolFlash = await page.locator("#protocol-card-list .flashcard").count();
+    if (protocolFlash !== 0) throw new Error(`${label}: protocol must not use flip cards, got ${protocolFlash}`);
 
     await assertHintCycle(page, pcards.first(), `${label} protocolo`);
 
