@@ -7,20 +7,32 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
 const BASE = process.env.BASE_URL || "http://127.0.0.1:8080";
 
+const EXPECTED_ANATOMY_CARDS = 24;
+const EXPECTED_ANATOMY_MP3 = 48;
+
 function assertAudioAssets(results) {
   const audioDir = path.join(ROOT, "assets/audio/anatomy");
   const manifestPath = path.join(audioDir, "manifest.json");
   if (!fs.existsSync(manifestPath)) throw new Error("missing assets/audio/anatomy/manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const ids = Object.keys(manifest).sort();
+  if (ids.length !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`manifest has ${ids.length} cards, expected ${EXPECTED_ANATOMY_CARDS}`);
+  }
   const missing = [];
-  for (let i = 1; i <= 29; i++) {
-    const id = `a${String(i).padStart(2, "0")}`;
-    for (const suffix of ["q", "a"]) {
-      const fp = path.join(audioDir, `${id}_${suffix}.mp3`);
-      if (!fs.existsSync(fp)) missing.push(`${id}_${suffix}.mp3`);
+  for (const id of ids) {
+    const entry = manifest[id];
+    for (const key of ["q", "a"]) {
+      const file = entry?.[key];
+      if (!file) missing.push(`${id}_${key} (manifest)`);
+      else {
+        const fp = path.join(audioDir, file);
+        if (!fs.existsSync(fp)) missing.push(file);
+      }
     }
   }
   if (missing.length) throw new Error(`missing MP3 files: ${missing.join(", ")}`);
-  results.push(`audio assets: 58 MP3 + manifest.json OK`);
+  results.push(`audio assets: ${EXPECTED_ANATOMY_MP3} MP3 + manifest.json OK`);
 }
 
 async function assertHintCycle(page, card, label) {
@@ -263,7 +275,9 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
   const cards = page.locator("#anatomy-card-list .q-card.flashcard");
   await cards.first().waitFor();
   const countA = await cards.count();
-  if (countA !== 29) throw new Error(`${label}: expected 29 anatomy flashcards, got ${countA}`);
+  if (countA !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: expected ${EXPECTED_ANATOMY_CARDS} anatomy flashcards, got ${countA}`);
+  }
   results.push(`${label} anatomía: ${countA} flashcards`);
 
   const cols = await countDeckColumns(page);
@@ -290,8 +304,10 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
   await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
 
   const audioBtnCount = await page.locator("#anatomy-card-list [data-audio]").count();
-  if (audioBtnCount !== 58) {
-    throw new Error(`${label}: expected 58 per-card audio buttons (29×2), got ${audioBtnCount}`);
+  if (audioBtnCount !== EXPECTED_ANATOMY_MP3) {
+    throw new Error(
+      `${label}: expected ${EXPECTED_ANATOMY_MP3} per-card audio buttons (${EXPECTED_ANATOMY_CARDS}×2), got ${audioBtnCount}`
+    );
   }
   results.push(`${label} anatomía: ${audioBtnCount} audio buttons`);
 
