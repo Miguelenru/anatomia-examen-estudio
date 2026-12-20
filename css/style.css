@@ -359,22 +359,21 @@ main {
 }
 
 #panel-anatomia .q-card.flashcard[data-mastery="known"] .flashcard-scene,
-#panel-anatomia .q-card.flashcard[data-mastery="review"] .flashcard-scene {
-  border-left-width: 4px;
-}
-
-#panel-anatomia .q-card.flashcard[data-mastery="known"] .flashcard-scene {
+#panel-anatomia .q-card.flashcard[data-mastery="known"] .flashcard-mastery-footer {
   border-left-color: var(--success);
 }
 
-#panel-anatomia .q-card.flashcard[data-mastery="review"] .flashcard-scene {
+#panel-anatomia .q-card.flashcard[data-mastery="review"] .flashcard-scene,
+#panel-anatomia .q-card.flashcard[data-mastery="review"] .flashcard-mastery-footer {
   border-left-color: var(--review);
 }
 
 .flashcard-scene {
   perspective: 1200px;
-  border-radius: 12px;
+  border-radius: 12px 12px 0 0;
   border: 1px solid var(--cream-border);
+  border-bottom: none;
+  border-left-width: 4px;
   background: var(--white);
   box-shadow: 0 2px 6px rgba(29, 42, 77, 0.07), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
@@ -731,7 +730,17 @@ main {
   line-height: 1.35;
 }
 
-#panel-anatomia .fc-footer .mastery-btns {
+.flashcard-mastery-footer {
+  flex-shrink: 0;
+  width: 100%;
+  border: 1px solid var(--cream-border);
+  border-left-width: 4px;
+  border-radius: 0 0 12px 12px;
+  background: var(--white);
+  box-shadow: 0 2px 6px rgba(29, 42, 77, 0.07), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+#panel-anatomia .flashcard-mastery-footer .mastery-btns {
   margin: 0;
   padding: 0.45rem 0.5rem 0.5rem;
   width: 100%;
@@ -740,7 +749,7 @@ main {
   box-sizing: border-box;
 }
 
-#panel-anatomia .fc-footer .mastery-btns .btn {
+#panel-anatomia .flashcard-mastery-footer .mastery-btns .btn {
   flex: 1 1 50%;
   font-size: 0.68rem;
   padding: 0.32rem 0.35rem;
@@ -1245,6 +1254,11 @@ main {
   border-left: 4px solid var(--review);
 }
 
+#panel-anatomia .q-card.flashcard[data-mastery="known"],
+#panel-anatomia .q-card.flashcard[data-mastery="review"] {
+  border-left: none;
+}
+
 .site-footer {
   text-align: center;
   padding: 1.5rem 1rem;
@@ -1257,6 +1271,28 @@ main {
   text-align: center;
   padding: 2rem;
   color: var(--muted);
+}
+
+.empty-state-card {
+  grid-column: 1 / -1;
+  max-width: 28rem;
+  margin: 0.5rem auto;
+  padding: 1.25rem 1.35rem;
+  background: var(--card-bg, #fffdf8);
+  border: 2px solid var(--cream-border);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: 3px 3px 0 rgba(24, 20, 16, 0.08);
+  color: var(--ink, #2a2520);
+}
+
+.empty-state-card p {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.empty-state-card .btn {
+  width: 100%;
 }
 
 @media (max-width: 600px) {

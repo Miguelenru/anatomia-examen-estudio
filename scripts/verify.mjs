@@ -101,6 +101,77 @@ async function assertHintCycle(page, card, label) {
   }
 }
 
+async function assertAnatomyMasteryFooter(page, card, label) {
+  const masteryFooters = await card.locator("[data-mastery-footer]").count();
+  if (masteryFooters !== 1) {
+    throw new Error(`${label}: expected exactly one static mastery footer, got ${masteryFooters}`);
+  }
+  const inFlipFaces = await card.locator(".flashcard-inner [data-mastery]").count();
+  if (inFlipFaces !== 0) {
+    throw new Error(`${label}: mastery buttons must not live inside the flipping face`);
+  }
+
+  await card.locator(".flashcard-front [data-flip]").click();
+  await page.waitForTimeout(400);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: flip to back failed before mastery test`);
+  }
+
+  const footer = card.locator("[data-mastery-footer]");
+  const footerBoxOnCard = () =>
+    footer.evaluate((el) => {
+      const host = el.closest(".flashcard");
+      if (!host) return null;
+      const er = el.getBoundingClientRect();
+      const hr = host.getBoundingClientRect();
+      return { relX: er.left - hr.left, relY: er.top - hr.top, w: er.width, h: er.height };
+    });
+  const boxFlipped = await footerBoxOnCard();
+  if (!boxFlipped || boxFlipped.h < 20) {
+    throw new Error(`${label}: mastery footer not visible on back`);
+  }
+
+  const order = await footer.locator("[data-mastery]").evaluateAll((btns) =>
+    btns.map((b) => b.dataset.mastery)
+  );
+  if (order[0] !== "known" || order[1] !== "review") {
+    throw new Error(`${label}: expected Lo sé then Repasar order, got ${order.join(",")}`);
+  }
+
+  await footer.locator('[data-mastery="review"]').click();
+  await page.waitForTimeout(150);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: Repasar click on back must not unflip card`);
+  }
+  const reviewActive = await footer.locator('[data-mastery="review"].review').count();
+  if (reviewActive !== 1) throw new Error(`${label}: Repasar active state missing while flipped`);
+  if ((await card.getAttribute("data-mastery")) !== "review") {
+    throw new Error(`${label}: card data-mastery not updated while flipped`);
+  }
+
+  const boxAfter = await footerBoxOnCard();
+  if (
+    !boxAfter ||
+    Math.abs(boxAfter.relX - boxFlipped.relX) > 2 ||
+    Math.abs(boxAfter.relY - boxFlipped.relY) > 2 ||
+    Math.abs(boxAfter.w - boxFlipped.w) > 2
+  ) {
+    throw new Error(`${label}: mastery footer moved relative to card after Repasar click`);
+  }
+
+  await footer.locator('[data-mastery="review"]').click();
+  await page.waitForTimeout(100);
+  if (!(await card.evaluate((el) => el.classList.contains("is-flipped")))) {
+    throw new Error(`${label}: toggling Repasar off must not unflip card`);
+  }
+
+  await card.locator(".flashcard-back [data-flip]").click();
+  await page.waitForTimeout(400);
+  if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
+    throw new Error(`${label}: flip back to front after mastery test failed`);
+  }
+}
+
 async function assertAnatomyFlip(card, label) {
   const flippedBefore = await card.evaluate((el) => el.classList.contains("is-flipped"));
   if (flippedBefore) throw new Error(`${label}: expected front before flip test`);
@@ -254,6 +325,116 @@ async function assertHeaderButtonsInBounds(page, label) {
 }
 
 /** Count how many deck cards share the same row (by top coordinate). */
+async function assertHideKnownMastery(page, label) {
+  await page.evaluate(() => {
+    localStorage.removeItem("anatomia-examen-mastery");
+    localStorage.removeItem("anatomia-examen-hide-known");
+    localStorage.removeItem("anatomia-protocolo-hide-known");
+  });
+  await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+
+  const hideBtn = page.locator("#btn-hide-known-a");
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "false") {
+    throw new Error(`${label}: hide-known toggle should default to aria-pressed=false`);
+  }
+  const offLabel = (await hideBtn.innerText()).trim();
+  if (!offLabel.includes("Ocultar")) throw new Error(`${label}: default hide label expected Ocultar, got "${offLabel}"`);
+
+  await hideBtn.click();
+  await page.waitForTimeout(150);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: hide-known toggle should be active after click`);
+  }
+  const onLabel = (await hideBtn.innerText()).trim();
+  if (!onLabel.includes("Mostrar") || !onLabel.includes("oculta")) {
+    throw new Error(`${label}: active hide label should mention Mostrar and ocultas, got "${onLabel}"`);
+  }
+
+  let visible = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (visible !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: with hide on but no mastery, expected ${EXPECTED_ANATOMY_CARDS} cards, got ${visible}`);
+  }
+
+  const progressBefore = (await page.locator("#anatomy-progress-label").innerText()).trim();
+  const masteryKnown = (cardSel) => page.locator(`${cardSel} [data-mastery="known"]`).first();
+
+  await masteryKnown('.q-card[data-id="a01"]').click();
+  await page.waitForTimeout(200);
+  visible = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (visible !== EXPECTED_ANATOMY_CARDS - 1) {
+    throw new Error(`${label}: marking Lo sé while hide active should remove card, got ${visible} visible`);
+  }
+  const progressAfter = (await page.locator("#anatomy-progress-label").innerText()).trim();
+  if (progressAfter !== `1 / ${EXPECTED_ANATOMY_CARDS} dominadas`) {
+    throw new Error(`${label}: progress should stay total known count, got "${progressAfter}"`);
+  }
+  if (progressBefore === progressAfter && progressBefore !== `0 / ${EXPECTED_ANATOMY_CARDS} dominadas`) {
+    throw new Error(`${label}: unexpected progress before mark: "${progressBefore}"`);
+  }
+
+  const activeLabel = (await hideBtn.innerText()).trim();
+  if (!activeLabel.includes("1 oculta")) {
+    throw new Error(`${label}: toggle should show 1 oculta, got "${activeLabel}"`);
+  }
+
+  await page.locator('#anatomy-section-pills .pill[data-section="pelvis"]').click();
+  await page.waitForTimeout(150);
+  await masteryKnown('.q-card[data-id="a14"]').click();
+  await page.waitForTimeout(120);
+  await masteryKnown('.q-card[data-id="a15"]').click();
+  await page.waitForTimeout(200);
+
+  const emptyCard = page.locator("#anatomy-card-list .empty-state-card");
+  if ((await emptyCard.count()) !== 1) throw new Error(`${label}: pelvis view all mastered should show empty-state card`);
+  const emptyText = await emptyCard.innerText();
+  if (!emptyText.includes("dominas todas")) throw new Error(`${label}: empty-state missing celebration copy`);
+
+  await emptyCard.locator("[data-show-known='anatomy']").click();
+  await page.waitForTimeout(200);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "false") {
+    throw new Error(`${label}: empty-state restore should turn hide-known off`);
+  }
+  const pelvisCards = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (pelvisCards !== 2) throw new Error(`${label}: pelvis should show 2 cards after restore, got ${pelvisCards}`);
+
+  await hideBtn.click();
+  await page.waitForTimeout(100);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor({ timeout: 5000 }).catch(() => null);
+  if ((await hideBtn.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: hide-known preference should persist in localStorage after reload`);
+  }
+
+  await page.locator('#anatomy-section-pills .pill[data-section="all"]').click();
+  await page.waitForTimeout(100);
+  await hideBtn.click();
+  await page.evaluate(() => {
+    localStorage.removeItem("anatomia-examen-mastery");
+    localStorage.removeItem("anatomia-examen-hide-known");
+  });
+
+  await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
+  await page.locator("#protocol-card-list .q-card").first().waitFor();
+  const hideP = page.locator("#btn-hide-known-p");
+  if ((await hideP.count()) !== 1) throw new Error(`${label}: protocol hide-known toggle missing`);
+  await hideP.click();
+  if ((await hideP.getAttribute("aria-pressed")) !== "true") {
+    throw new Error(`${label}: protocol hide-known toggle failed`);
+  }
+  const firstProtocol = page.locator("#protocol-card-list .q-card").first();
+  const protocolId = await firstProtocol.getAttribute("data-id");
+  await firstProtocol.locator('[data-mastery="known"]').click();
+  await page.waitForTimeout(150);
+  const afterHide = await page.locator(`#protocol-card-list .q-card[data-id="${protocolId}"]`).count();
+  if (afterHide !== 0) throw new Error(`${label}: protocol Lo sé + hide should remove card`);
+  await hideP.click();
+  await page.evaluate(() => localStorage.removeItem("anatomia-protocolo-hide-known"));
+
+  await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+}
+
 async function countDeckColumns(page) {
   return page.evaluate(() => {
     const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
@@ -302,6 +483,8 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await assertHintCycle(page, cards.first(), `${label} anatomía`);
   await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
+  await assertAnatomyMasteryFooter(page, cards.first(), `${label} anatomía mastery`);
+  results.push(`${label} anatomía: static mastery footer OK`);
 
   const audioBtnCount = await page.locator("#anatomy-card-list [data-audio]").count();
   if (audioBtnCount !== EXPECTED_ANATOMY_MP3) {
@@ -428,6 +611,11 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await page.locator("#btn-hide-all-a").click();
   await page.waitForTimeout(200);
+
+  if (label === "desktop-1280" || label === "mobile-390") {
+    await assertHideKnownMastery(page, label);
+    results.push(`${label} hide/show «Lo sé» + empty-state OK`);
+  }
 
   if (label === "desktop-1280") {
     await page.evaluate(() => {
