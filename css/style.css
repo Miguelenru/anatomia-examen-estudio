@@ -336,17 +336,20 @@ main {
 
 .hint-btn {
   flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.55rem;
   border: 1px solid var(--cream-border);
   border-radius: 8px;
   background: var(--white);
   cursor: pointer;
-  font-size: 1rem;
-  line-height: 1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15;
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
+  color: var(--navy);
 }
 
 .hint-btn:hover {
@@ -366,9 +369,47 @@ main {
 }
 
 .hint-icons {
-  font-size: 1.35rem;
-  line-height: 1.4;
-  letter-spacing: 0.15em;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.hint-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+}
+
+.hint-row .hint-lbl {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--navy);
+  flex: 0 0 auto;
+}
+
+.hint-sep {
+  opacity: 0.35;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.hint-text .hint-row-text {
+  display: block;
+  margin-top: 0.3rem;
+  line-height: 1.45;
+  font-style: normal;
+}
+
+.hint-text .hint-row-text:first-of-type {
+  margin-top: 0.15rem;
 }
 
 .hint-text {
@@ -383,6 +424,14 @@ main {
   color: var(--red);
   font-size: 0.7rem;
   margin-right: 0.35rem;
+}
+
+.hint-sym {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .q-body {

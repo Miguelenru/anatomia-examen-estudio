@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { buildProtocolMnemonic } from "./protocol-mnemonics-data.mjs";
 
 const DEFAULT_SRC = "/cursor/stores/bot/protocolo_espalda_unificado.html";
 const SRC = process.argv[2] || DEFAULT_SRC;
@@ -9,7 +10,7 @@ const html = fs.readFileSync(SRC, "utf8");
 const articles = [...html.matchAll(/<article class="card" id="(f\d+)">([\s\S]*?)<\/article>/g)];
 
 const SCHEME_COLORS = { SP: "#1f5fbf", EC: "#1e7a34", C: "#b5179e" };
-const SCHEME_SYMBOLS = { SP: "↑↓", EC: "🔄", C: "🔁" };
+const SCHEME_SYMBOLS = { SP: "↑↓ centro", EC: "🔄 costados", C: "🔁 en U" };
 
 function strip(s) {
   return s.replace(/\s+/g, " ").trim();
@@ -23,73 +24,76 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"');
 }
 
-/** Visual + phonetic hints: zone, route, posture — never the maneuver title. */
+/** Step 1: structured icons (posture + route). Step 2: buildProtocolMnemonic */
 function buildProtocolHints({ title, scheme, sideClass, sideText, bodyHtml }) {
   const t = title.toLowerCase();
-  const parts = [];
+  const posture = [];
+  let zone = null;
 
-  if (/glútea|glutea/.test(t)) parts.push("🍑");
-  else if (/trapecio|cresta ilíaca/.test(t)) parts.push("⛰️");
-  else if (/cuello/.test(t)) parts.push("🦒");
-  else if (/extremidades|miembros|movilización|sacudida|rodamiento/.test(t)) parts.push("💪");
-  else parts.push("🏔️");
-
-  if (/cruzad/.test(t)) parts.push("✖️");
-  if (/plana/.test(t)) parts.push("✋");
-  if (/tenar|hipotenar/.test(t)) parts.push("🤲");
-  if (/digital|digitopalmar|faláng|pulpo|nudillo/.test(t)) parts.push("🖐️");
-  if (/amasamiento/.test(t)) parts.push("🤏");
-  if (/percusión|piano/.test(t)) parts.push("👋");
-  if (/vaciado|venas/.test(t)) parts.push("🩸➡️");
-  if (/roce|fricción/.test(t)) parts.push("🔥");
-  if (/vibración|campaneo|circunducción|surcos|peinado/.test(t)) parts.push("〰️");
-  if (/rodillo|rodamiento/.test(t)) parts.push("🛞");
-
-  let clueBits = [];
-
-  if (scheme === "SP") {
-    parts.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.SP}">SP</span>`);
-    parts.push(`<span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`);
-    clueBits.push("Ruta SP: solo paravertebrales — subo y bajo por el centro.");
-  } else if (scheme === "EC") {
-    parts.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.EC}">EC</span>`);
-    parts.push(`<span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`);
-    clueBits.push(
-      "Ruta EC: centro → un costado → cuello (¿cambias?) → otro costado → vuelves al centro."
-    );
-  } else if (scheme === "C") {
-    parts.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.C}">C</span>`);
-    parts.push(`<span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`);
-    clueBits.push("Ruta C: subes por un costado, bajas por el contrario y regresas al revés.");
+  if (/glútea|glutea/.test(t)) {
+    posture.push("🍑");
+    zone = "glutea";
+  } else if (/trapecio|cresta ilíaca/.test(t)) {
+    posture.push("⛰️");
+    zone = "trapecios";
+  } else if (/cuello/.test(t)) {
+    posture.push("🦒");
+  } else if (/extremidades|miembros|movilización|sacudida|rodamiento/.test(t)) {
+    posture.push("💪");
   } else {
-    parts.push("🖐️");
-    clueBits.push("Bloque final: articulaciones y miembros (sin esquema SP/EC/C).");
+    posture.push("🏔️");
+    zone = "paravertebral";
+  }
+
+  if (/cruzad/.test(t)) posture.push("✖️");
+  if (/plana/.test(t)) posture.push("✋");
+  if (/tenar|hipotenar/.test(t)) posture.push("🤲");
+  if (/digital|digitopalmar|faláng|pulpo|nudillo/.test(t)) posture.push("🖐️");
+  if (/amasamiento/.test(t)) posture.push("🤏");
+  if (/percusión|piano/.test(t)) posture.push("👋");
+  if (/vaciado|venas/.test(t)) posture.push("🩸➡️");
+  if (/roce|fricción/.test(t)) posture.push("🔥");
+  if (/vibración|campaneo|circunducción|surcos|peinado/.test(t)) posture.push("〰️");
+  if (/rodillo|rodamiento/.test(t)) posture.push("🛞");
+
+  const route = [];
+  if (scheme === "SP") {
+    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.SP}">SP</span>`);
+    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`);
+  } else if (scheme === "EC") {
+    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.EC}">EC</span>`);
+    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`);
+  } else if (scheme === "C") {
+    route.push(`<span class="scheme-badge scheme-${scheme}" style="background:${SCHEME_COLORS.C}">C</span>`);
+    route.push(`<span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`);
+  } else {
+    route.push("🖐️");
   }
 
   const hasSideChange =
     sideClass === "yes" || (/cambio de lado/i.test(sideText) && !/sin cambio/i.test(sideText));
   if (hasSideChange) {
-    parts.push('<span class="hint-sym">⟲</span>');
-    clueBits.push("Hay cambio de lado en esta ficha.");
-  } else if (/sin cambio/i.test(sideText)) {
-    clueBits.push("Sin cambio de lado.");
+    route.push('<span class="hint-sym" title="cambio de lado">↔️🔄</span>');
   }
 
-  if (/glútea|glutea/.test(t)) clueBits.push("Zona: glúteo.");
-  else if (/trapecio|cresta ilíaca/.test(t)) clueBits.push("Zona: trapecios y/o crestas ilíacas.");
-  else if (/paravertebral/.test(t)) clueBits.push("Zona: columnas paravertebrales.");
-  else if (/lumbares/.test(bodyHtml)) clueBits.push("Incluye trabajo en lumbares.");
+  const hintIcon = `<div class="hint-rows">
+<div class="hint-row"><span class="hint-lbl">Manos</span> ${posture.join(" ")}</div>
+<div class="hint-row"><span class="hint-lbl">Ruta</span> ${route.join(" ")}</div>
+</div>`;
 
-  if (/cruzad/.test(t)) clueBits.push("Postura: brazos en X (cruzados).");
-  else if (/paralel/.test(bodyHtml) || /paralelos/.test(bodyHtml))
-    clueBits.push("También brazos paralelos a la columna.");
+  const hintClue = buildProtocolMnemonic({
+    scheme,
+    hasSideChange,
+    sinCambioExplicito: /sin cambio/i.test(sideText),
+    zone,
+    includesLumbares: /lumbares/.test(bodyHtml),
+    armsCrossed: /cruzad/.test(t),
+    armsParallel: /paralel/.test(bodyHtml) || /paralelos/.test(bodyHtml),
+    prone: /decúbito|prono/.test(bodyHtml),
+    title,
+  });
 
-  if (/decúbito|prono/.test(bodyHtml)) clueBits.push("Cliente en decúbito prono.");
-
-  return {
-    hintIcon: parts.join(" "),
-    hintClue: strip(clueBits.join(" ")),
-  };
+  return { hintIcon, hintClue: strip(hintClue) };
 }
 
 const cards = articles.map(([, id, inner], order) => {

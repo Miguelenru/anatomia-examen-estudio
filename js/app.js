@@ -93,7 +93,13 @@ function setTab(tab) {
   render();
 }
 
-function hintCycle(levels, id, bucket) {
+const HINT_BTN_LABELS = ["💡 Ver iconos", "💡 Ver claves", "💡 Ocultar pistas"];
+
+function hintBtnLabel(level) {
+  return HINT_BTN_LABELS[Math.min(Math.max(level, 0), 2)] ?? HINT_BTN_LABELS[0];
+}
+
+function hintCycle(_maxLevel, id, bucket) {
   const cur = bucket.hintLevel[id] || 0;
   const next = cur >= 2 ? 0 : cur + 1;
   bucket.hintLevel[id] = next;
@@ -163,11 +169,11 @@ function renderAnatomy() {
         <span class="section-tag">${sectionLabel(q.section)}</span>
         <span class="q-num">${n}</span>
         <h2 class="q-title">${q.title}</h2>
-        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
+        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
       </div>
       <div class="hint-panel ${showHint > 0 ? "visible" : ""}" data-hint-panel>
         ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
-        ${showHint >= 2 ? `<div class="hint-text"><span class="k">TRUCO</span>${q.hintText}</div>` : ""}
+        ${showHint >= 2 ? `<div class="hint-text"><span class="k">MNEMOTÉCNICA</span>${q.hintText}</div>` : ""}
       </div>
       <div class="q-body">
         <div class="answer-box ${revealed ? "" : "collapsed"}" data-answer-box>
@@ -223,11 +229,11 @@ function renderProtocol() {
         <span class="section-tag">Paso ${c.protocolNum}</span>
         <span class="q-num">${n}</span>
         <h2 class="q-title">${fichaLine}${c.title}</h2>
-        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
+        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
       </div>
       <div class="hint-panel ${hint > 0 ? "visible" : ""}" data-hint-panel>
         ${hint >= 1 ? `<div class="hint-icons">${c.hintIcon}</div>` : ""}
-        ${hint >= 2 ? `<div class="hint-text"><span class="k">PISTA</span>${c.hintClue}</div>` : ""}
+        ${hint >= 2 ? `<div class="hint-text"><span class="k">NEMOTÉCNICA</span>${c.hintClue}</div>` : ""}
       </div>
       <div class="q-body">
         <div class="ficha-box ${revealed ? "" : "collapsed"}" data-ficha-box>
