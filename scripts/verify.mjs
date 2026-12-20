@@ -137,6 +137,91 @@ async function assertUniformDeckHeights(page, label) {
   if (!ok) throw new Error(`${label}: flashcards in the same row differ in height by more than 2px`);
 }
 
+const ANATOMY_SECTION_IDS = ["planos", "columna", "pelvis", "torax", "escapular", "mano-pie"];
+
+function parseRgb(color) {
+  const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+function relativeLuminance([r, g, b]) {
+  const lin = (c) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(fg, bg) {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+async function assertSectionColorCoding(page, label) {
+  const report = await page.evaluate((sectionIds) => {
+    const parseRgb = (color) => {
+      const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return null;
+      return [Number(m[1]), Number(m[2]), Number(m[3])];
+    };
+    const cards = sectionIds.map((sid) => {
+      const card = document.querySelector(`#anatomy-card-list .flashcard[data-section="${sid}"]`);
+      if (!card) return { sid, missing: true };
+      const header = card.querySelector(".fc-header-band");
+      const tag = card.querySelector(".section-tag");
+      const scene = card.querySelector(".flashcard-scene");
+      const hBg = header ? getComputedStyle(header).backgroundColor : "";
+      const tagColor = tag ? getComputedStyle(tag).color : "";
+      const topBorder = scene ? getComputedStyle(scene).borderTopColor : "";
+      return {
+        sid,
+        hBg,
+        tagColor,
+        topBorder,
+        tagOnBg: header && tag ? { fg: getComputedStyle(tag).color, bg: hBg } : null,
+      };
+    });
+    const pills = sectionIds.map((sid) => {
+      const pill = document.querySelector(`#anatomy-section-pills .pill[data-section="${sid}"]`);
+      if (!pill) return { sid, missing: true };
+      const dot = getComputedStyle(pill, "::before").backgroundColor;
+      return { sid, dot };
+    });
+    return { cards, pills };
+  }, ANATOMY_SECTION_IDS);
+
+  for (const c of report.cards) {
+    if (c.missing) throw new Error(`${label}: no flashcard with data-section="${c.sid}"`);
+  }
+  for (const p of report.pills) {
+    if (p.missing) throw new Error(`${label}: section pill missing for "${p.sid}"`);
+    if (!parseRgb(p.dot)) throw new Error(`${label}: pill dot color missing for "${p.sid}"`);
+  }
+
+  const headerBgs = new Set(report.cards.map((c) => c.hBg));
+  const accents = new Set(report.cards.map((c) => c.tagColor));
+  if (headerBgs.size !== ANATOMY_SECTION_IDS.length) {
+    throw new Error(`${label}: expected ${ANATOMY_SECTION_IDS.length} distinct header tints, got ${headerBgs.size}`);
+  }
+  if (accents.size !== ANATOMY_SECTION_IDS.length) {
+    throw new Error(`${label}: expected ${ANATOMY_SECTION_IDS.length} distinct section accents, got ${accents.size}`);
+  }
+
+  for (const c of report.cards) {
+    const fg = parseRgb(c.tagColor);
+    const bg = parseRgb(c.hBg);
+    if (!fg || !bg) throw new Error(`${label}: could not parse colors for section ${c.sid}`);
+    const ratio = contrastRatio(fg, bg);
+    if (ratio + 1e-3 < 4.5) {
+      throw new Error(`${label}: WCAG contrast ${ratio.toFixed(2)} for section-tag on ${c.sid} (need ≥4.5)`);
+    }
+  }
+}
+
 async function assertHeaderButtonsInBounds(page, label) {
   const overflow = await page.evaluate(() => {
     const cards = [...document.querySelectorAll("#anatomy-card-list .flashcard")];
@@ -192,6 +277,9 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await assertHeaderButtonsInBounds(page, label);
   results.push(`${label} header icon buttons in bounds OK`);
+
+  await assertSectionColorCoding(page, label);
+  results.push(`${label} section color palettes OK (6 distinct, WCAG)`);
 
   const mainWidth = await page.evaluate(() => document.querySelector("#panel-anatomia main")?.getBoundingClientRect().width);
   if (label.startsWith("desktop") && mainWidth < 900) {

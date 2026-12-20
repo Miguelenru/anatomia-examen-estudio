@@ -456,6 +456,104 @@ main {
   transform: rotateY(180deg);
 }
 
+/* —— Anatomía: paletas por sección (tarjetas + filtros) —— */
+#panel-anatomia .flashcard[data-section="planos"],
+#anatomy-section-pills .pill[data-section="planos"] {
+  --sec-bg: #fdebe6;
+  --sec-border: #c75b42;
+  --sec-accent: #9e3d2e;
+  --sec-ink: #5c2419;
+  --sec-card-border: rgba(158, 61, 46, 0.38);
+}
+
+#panel-anatomia .flashcard[data-section="columna"],
+#anatomy-section-pills .pill[data-section="columna"] {
+  --sec-bg: #e8eef9;
+  --sec-border: #3d5ba9;
+  --sec-accent: #1e3a7a;
+  --sec-ink: #152a5c;
+  --sec-card-border: rgba(30, 58, 122, 0.35);
+}
+
+#panel-anatomia .flashcard[data-section="pelvis"],
+#anatomy-section-pills .pill[data-section="pelvis"] {
+  --sec-bg: #e6f4ec;
+  --sec-border: #2d7a4f;
+  --sec-accent: #156b3a;
+  --sec-ink: #0d4a28;
+  --sec-card-border: rgba(21, 107, 58, 0.35);
+}
+
+#panel-anatomia .flashcard[data-section="torax"],
+#anatomy-section-pills .pill[data-section="torax"] {
+  --sec-bg: #f9f0e0;
+  --sec-border: #c4922e;
+  --sec-accent: #7a5c10;
+  --sec-ink: #4a3809;
+  --sec-card-border: rgba(122, 92, 16, 0.38);
+}
+
+#panel-anatomia .flashcard[data-section="escapular"],
+#anatomy-section-pills .pill[data-section="escapular"] {
+  --sec-bg: #f3ebf5;
+  --sec-border: #7b4f8e;
+  --sec-accent: #5c3570;
+  --sec-ink: #3d2349;
+  --sec-card-border: rgba(92, 53, 112, 0.35);
+}
+
+#panel-anatomia .flashcard[data-section="mano-pie"],
+#anatomy-section-pills .pill[data-section="mano-pie"] {
+  --sec-bg: #e5f4f3;
+  --sec-border: #2a8f87;
+  --sec-accent: #156b65;
+  --sec-ink: #0d4541;
+  --sec-card-border: rgba(21, 107, 101, 0.38);
+}
+
+#panel-anatomia .flashcard[data-section] .fc-header-band {
+  background: var(--sec-bg);
+  border-bottom: 2px solid var(--sec-border);
+}
+
+#panel-anatomia .flashcard[data-section] .flashcard-scene {
+  border-color: var(--sec-card-border);
+  border-top: 3px solid var(--sec-accent);
+}
+
+#panel-anatomia .flashcard[data-section] .fc-header-left .section-tag {
+  color: var(--sec-accent);
+}
+
+#panel-anatomia .flashcard[data-section] .q-num-pill {
+  color: var(--sec-ink);
+  border-color: var(--sec-border);
+  background: color-mix(in srgb, var(--sec-bg) 55%, #ffffff);
+}
+
+#anatomy-section-pills .pill[data-section]:not([data-section="all"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#anatomy-section-pills .pill[data-section]:not([data-section="all"])::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--sec-accent);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sec-accent) 25%, #ffffff);
+}
+
+#anatomy-section-pills .pill[data-section].active:not([data-section="all"]) {
+  background: var(--sec-bg);
+  color: var(--sec-ink);
+  border-color: var(--sec-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec-accent) 35%, transparent);
+}
+
 .fc-header-band {
   display: flex;
   align-items: center;
@@ -480,7 +578,7 @@ main {
   font-size: 0.58rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--red);
+  color: var(--sec-accent, var(--red));
   font-weight: 700;
   margin-top: 0;
   white-space: nowrap;
@@ -651,8 +749,6 @@ main {
 
 .flashcard-back-head {
   padding: 0.45rem 0.6rem;
-  background: #f3f0e8;
-  border-bottom: 1px solid var(--cream-border);
 }
 
 .flashcard-answer {
