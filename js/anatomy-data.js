@@ -75,10 +75,10 @@ export const ANATOMY_QUESTIONS = [
 <li><strong>Rodetes:</strong> hombro o cadera.</li>
 </ul>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">3️⃣ <span class="hint-sep">·</span> 🧵 <span class="hint-sep">·</span> 🍩 <span class="hint-sep">·</span> 🌙</div>
+<div class="hint-row">3️⃣ <span class="hint-sep">·</span> 🧵 <span class="hint-sep">·</span> 🤠🍵 <span class="hint-sep">·</span> 🌙</div>
 </div>`,
     hintText:
-      "3 tipos: 🧵 tejido duro de «fibra» (entre vértebras) · 🍩 rosquilla/flotador que RODEA la cavidad (hombro/cadera) · 🌙 MEdia luna (rodilla)",
+      "3 tipos: 🧵 tejido duro de «fibra» (entre vértebras) · 🤠🍵 rodeo + té (hombro/cadera) · 🌙 MEdia luna (rodilla)",
   },
   {
     id: "a06",
