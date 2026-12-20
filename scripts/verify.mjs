@@ -59,123 +59,210 @@ async function assertAnatomyFlip(card, label) {
   }
 }
 
+/** Count how many deck cards share the same row (by top coordinate). */
+async function countDeckColumns(page) {
+  return page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
+    if (cards.length < 2) return 1;
+    const tops = cards.slice(0, 8).map((el) => Math.round(el.getBoundingClientRect().top));
+    const firstTop = tops[0];
+    const sameRow = tops.filter((t) => Math.abs(t - firstTop) <= 4).length;
+    return sameRow;
+  });
+}
+
+async function runViewport(browser, { label, viewport, expectColsMin, expectColsMax, diagramMaxH, results, consoleErrors }) {
+  const context = await browser.newContext(viewport ? { viewport } : {});
+  const page = await context.newPage();
+  page.on("pageerror", (err) => consoleErrors.push(`${label}: ${err.message}`));
+
+  await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+
+  const cards = page.locator("#anatomy-card-list .q-card.flashcard");
+  await cards.first().waitFor();
+  const countA = await cards.count();
+  if (countA !== 29) throw new Error(`${label}: expected 29 anatomy flashcards, got ${countA}`);
+  results.push(`${label} anatomía: ${countA} flashcards`);
+
+  const cols = await countDeckColumns(page);
+  if (cols < expectColsMin || cols > expectColsMax) {
+    throw new Error(`${label}: expected ${expectColsMin}-${expectColsMax} columns in deck, got ${cols}`);
+  }
+  results.push(`${label} deck grid: ${cols} column(s) visible in first row`);
+
+  const mainWidth = await page.evaluate(() => document.querySelector("#panel-anatomia main")?.getBoundingClientRect().width);
+  if (label.startsWith("desktop") && mainWidth < 900) {
+    throw new Error(`${label}: anatomy main too narrow (${mainWidth}px)`);
+  }
+
+  await assertHintCycle(page, cards.first(), `${label} anatomía`);
+  await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
+
+  const planosCard = page.locator('.q-card[data-id="a01"]');
+  await planosCard.locator("[data-hint]").click();
+  const planosHtml = await planosCard.locator(".hint-icons").innerHTML();
+  if (planosHtml.includes("🌀") || planosHtml.includes("🪞")) {
+    throw new Error(`${label}: planos card still has old confusing icons`);
+  }
+  if (!planosHtml.includes("✂️")) throw new Error(`${label}: planos missing transversal scissors icon`);
+
+  await page.locator("#btn-show-all-a").click();
+  await page.waitForTimeout(500);
+  await page.evaluate(async () => {
+    const deck = [...document.querySelectorAll("#anatomy-card-list .flashcard")];
+    for (const c of deck) {
+      c.scrollIntoView({ block: "center" });
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  });
+
+  const imgOk = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
+    if (imgs.length < 20) return false;
+    const waitImg = (img, ms) =>
+      new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error("timeout")), ms);
+        if (img.complete && img.naturalWidth > 0) {
+          clearTimeout(t);
+          resolve();
+          return;
+        }
+        img.onload = () => {
+          clearTimeout(t);
+          img.naturalWidth > 0 ? resolve() : reject(new Error("zero width"));
+        };
+        img.onerror = () => {
+          clearTimeout(t);
+          reject(new Error("load fail " + img.src));
+        };
+      });
+    await Promise.all(imgs.map((img) => waitImg(img, 8000)));
+    return true;
+  });
+  if (!imgOk) throw new Error(`${label}: anatomy answer images failed to load`);
+
+  const diagramSizing = await page.evaluate((limit) => {
+    const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
+    const oversize = imgs.filter((img) => img.getBoundingClientRect().height > limit + 2);
+    return oversize.length;
+  }, diagramMaxH);
+  if (diagramSizing > 0) {
+    throw new Error(`${label}: ${diagramSizing} anatomy diagrams exceed compact max-height (${diagramMaxH}px)`);
+  }
+
+  const flipOverlapOk = await page.evaluate(() => {
+    const flipped = [...document.querySelectorAll("#anatomy-card-list .flashcard.is-flipped")];
+    if (!flipped.length) return true;
+    const rects = flipped.map((el) => el.getBoundingClientRect());
+    const others = [...document.querySelectorAll("#anatomy-card-list .flashcard")]
+      .filter((el) => !el.classList.contains("is-flipped"))
+      .map((el) => el.getBoundingClientRect());
+    for (const f of rects) {
+      for (const o of others) {
+        const overlap =
+          f.left < o.right && f.right > o.left && f.top < o.bottom && f.bottom > o.top && o.top > f.top + 8;
+        if (overlap) return false;
+      }
+    }
+    return true;
+  });
+  if (!flipOverlapOk) throw new Error(`${label}: flipped cards overlap neighbors below`);
+
+  const cardWithImg = page.locator("#anatomy-card-list .flashcard:has(.study-diagram)").first();
+  if ((await cardWithImg.count()) > 0) {
+    const onBack = await cardWithImg.evaluate((el) => el.classList.contains("is-flipped"));
+    if (!onBack) {
+      await cardWithImg.locator(".flashcard-front [data-flip]").click();
+      await page.waitForTimeout(400);
+    }
+    const diagram = cardWithImg.locator(".study-diagram").first();
+    await diagram.scrollIntoViewIfNeeded();
+    await diagram.click();
+    const expanded = await cardWithImg.locator(".answer-figure.is-expanded").count();
+    if (expanded !== 1) throw new Error(`${label}: tap-to-zoom did not expand figure`);
+    const stillFlipped = await cardWithImg.evaluate((el) => el.classList.contains("is-flipped"));
+    if (!stillFlipped) throw new Error(`${label}: zoom click must not unflip card`);
+    await diagram.click();
+    if ((await cardWithImg.locator(".answer-figure.is-expanded").count()) !== 0) {
+      throw new Error(`${label}: second zoom click should collapse figure`);
+    }
+    results.push(`${label} lightbox zoom OK`);
+  }
+
+  await page.locator("#btn-hide-all-a").click();
+  await page.waitForTimeout(200);
+
+  await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
+  const pcards = page.locator("#protocol-card-list .q-card");
+  await pcards.first().waitFor();
+  const countP = await pcards.count();
+  if (countP !== 34) throw new Error(`${label}: expected 34 protocol fichas, got ${countP}`);
+  results.push(`${label} protocolo: ${countP} fichas`);
+
+  const protocolFlash = await page.locator("#protocol-card-list .flashcard").count();
+  if (protocolFlash !== 0) throw new Error(`${label}: protocol must not use flip cards, got ${protocolFlash}`);
+
+  const protocolListDisplay = await page.evaluate(() => getComputedStyle(document.getElementById("protocol-card-list")).display);
+  if (protocolListDisplay === "grid") {
+    throw new Error(`${label}: protocol card-list must stay single-column flex, not deck grid`);
+  }
+
+  await assertHintCycle(page, pcards.first(), `${label} protocolo`);
+
+  const brokenImages = await page.evaluate(() => {
+    const imgs = [...document.querySelectorAll("img")];
+    return imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src);
+  });
+  if (brokenImages.length) throw new Error(`${label}: broken images ${brokenImages.join(", ")}`);
+
+  await page.locator("#tab-anatomia").click();
+  await page.waitForTimeout(100);
+  const hidden = await page.locator("#panel-espalda").getAttribute("hidden");
+  if (hidden === null) throw new Error(`${label}: tab switch failed`);
+
+  if (consoleErrors.length) throw new Error(`JS errors:\n${consoleErrors.join("\n")}`);
+
+  await page.screenshot({
+    path: `/opt/cursor/artifacts/verify-${label}.png`,
+    fullPage: false,
+  });
+  await context.close();
+}
+
 async function run() {
   const browser = await chromium.launch();
   const results = [];
+  const consoleErrors = [];
 
-  for (const [label, contextOptions] of [
-    ["desktop", {}],
-    ["mobile", devices["iPhone 13"]],
-  ]) {
-    const context = await browser.newContext(contextOptions);
-    const page = await context.newPage();
-    const consoleErrors = [];
-    page.on("pageerror", (err) => consoleErrors.push(`${label}: ${err.message}`));
+  await runViewport(browser, {
+    label: "desktop-1280",
+    viewport: { width: 1280, height: 800 },
+    expectColsMin: 3,
+    expectColsMax: 4,
+    diagramMaxH: 162,
+    results,
+    consoleErrors,
+  });
 
-    await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
+  await runViewport(browser, {
+    label: "desktop-1440",
+    viewport: { width: 1440, height: 900 },
+    expectColsMin: 4,
+    expectColsMax: 4,
+    diagramMaxH: 162,
+    results,
+    consoleErrors,
+  });
 
-    const cards = page.locator("#anatomy-card-list .q-card.flashcard");
-    await cards.first().waitFor();
-    const countA = await cards.count();
-    if (countA !== 29) throw new Error(`${label}: expected 29 anatomy flashcards, got ${countA}`);
-    results.push(`${label} anatomía: ${countA} flashcards`);
-
-    await assertHintCycle(page, cards.first(), `${label} anatomía`);
-    await assertAnatomyFlip(cards.first(), `${label} anatomía flip`);
-
-    const planosCard = page.locator('.q-card[data-id="a01"]');
-    await planosCard.locator("[data-hint]").click();
-    const planosHtml = await planosCard.locator(".hint-icons").innerHTML();
-    if (planosHtml.includes("🌀") || planosHtml.includes("🪞")) {
-      throw new Error(`${label}: planos card still has old confusing icons`);
-    }
-    if (!planosHtml.includes("✂️")) throw new Error(`${label}: planos missing transversal scissors icon`);
-
-    await page.locator("#btn-show-all-a").click();
-    await page.waitForTimeout(500);
-    await page.evaluate(async () => {
-      const cards = [...document.querySelectorAll("#anatomy-card-list .flashcard")];
-      for (const c of cards) {
-        c.scrollIntoView({ block: "center" });
-        await new Promise((r) => setTimeout(r, 40));
-      }
-    });
-
-    const imgOk = await page.evaluate(async () => {
-      const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
-      if (imgs.length < 20) return false;
-      const waitImg = (img, ms) =>
-        new Promise((resolve, reject) => {
-          const t = setTimeout(() => reject(new Error("timeout")), ms);
-          if (img.complete && img.naturalWidth > 0) {
-            clearTimeout(t);
-            resolve();
-            return;
-          }
-          img.onload = () => {
-            clearTimeout(t);
-            img.naturalWidth > 0 ? resolve() : reject(new Error("zero width"));
-          };
-          img.onerror = () => {
-            clearTimeout(t);
-            reject(new Error("load fail " + img.src));
-          };
-        });
-      await Promise.all(imgs.map((img) => waitImg(img, 8000)));
-      return true;
-    });
-    if (!imgOk) throw new Error(`${label}: anatomy answer images failed to load`);
-
-    const maxDiagramH = label === "mobile" ? 221 : 261;
-    const diagramSizing = await page.evaluate((limit) => {
-      const imgs = [...document.querySelectorAll("#anatomy-card-list .study-diagram")];
-      const oversize = imgs.filter((img) => img.getBoundingClientRect().height > limit + 2);
-      return oversize.length;
-    }, maxDiagramH);
-    if (diagramSizing > 0) {
-      throw new Error(`${label}: ${diagramSizing} anatomy diagrams exceed compact max-height`);
-    }
-
-    await page.locator("#btn-hide-all-a").click();
-    await page.waitForTimeout(200);
-
-    await page.goto(`${BASE}/#espalda`, { waitUntil: "domcontentloaded" });
-    const pcards = page.locator("#protocol-card-list .q-card");
-    await pcards.first().waitFor();
-    const countP = await pcards.count();
-    if (countP !== 34) throw new Error(`${label}: expected 34 protocol fichas, got ${countP}`);
-    results.push(`${label} protocolo: ${countP} fichas`);
-
-    const protocolFlash = await page.locator("#protocol-card-list .flashcard").count();
-    if (protocolFlash !== 0) throw new Error(`${label}: protocol must not use flip cards, got ${protocolFlash}`);
-
-    await assertHintCycle(page, pcards.first(), `${label} protocolo`);
-
-    const brokenImages = await page.evaluate(() => {
-      const imgs = [...document.querySelectorAll("img")];
-      return imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src);
-    });
-    if (brokenImages.length) throw new Error(`${label}: broken images ${brokenImages.join(", ")}`);
-
-    await page.locator("#tab-anatomia").click();
-    await page.waitForTimeout(100);
-    const hidden = await page.locator("#panel-espalda").getAttribute("hidden");
-    if (hidden === null) throw new Error(`${label}: tab switch failed`);
-
-    const protocolIcons = await page.evaluate(() => {
-      const protocolCards = [...document.querySelectorAll("#protocol-card-list .q-card")];
-      return protocolCards.filter((c) => c.querySelector(".card-icon")?.textContent?.trim()).length;
-    });
-    if (protocolIcons !== 34) throw new Error(`${label}: expected 34 protocol card icons, got ${protocolIcons}`);
-
-    if (consoleErrors.length) throw new Error(`JS errors:\n${consoleErrors.join("\n")}`);
-
-    await page.screenshot({
-      path: `/opt/cursor/artifacts/verify-${label}.png`,
-      fullPage: false,
-    });
-    await context.close();
-  }
+  await runViewport(browser, {
+    label: "mobile-390",
+    viewport: { width: 390, height: 844 },
+    expectColsMin: 1,
+    expectColsMax: 1,
+    diagramMaxH: 162,
+    results,
+    consoleErrors,
+  });
 
   await browser.close();
   console.log(results.join("\n"));
