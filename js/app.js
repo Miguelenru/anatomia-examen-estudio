@@ -1,4 +1,5 @@
 import { ANATOMY_QUESTIONS, ANATOMY_SECTIONS } from "./anatomy-data.js";
+import { ANATOMY_ANSWER_IMAGES } from "./anatomy-images.js";
 import { PROTOCOL_CARDS } from "./protocol-data.js";
 
 const STORAGE = {
@@ -75,6 +76,20 @@ function shuffle(arr) {
 
 function sectionLabel(id) {
   return ANATOMY_SECTIONS.find((s) => s.id === id)?.label ?? id;
+}
+
+function anatomyFiguresHtml(questionId) {
+  const images = ANATOMY_ANSWER_IMAGES[questionId];
+  if (!images?.length) return "";
+  const figs = images
+    .map(
+      (img) => `<figure class="answer-figure">
+        <img src="${img.src}" alt="${img.alt}" decoding="async" width="800" height="600" />
+        ${img.caption ? `<figcaption>${img.caption}</figcaption>` : ""}
+      </figure>`
+    )
+    .join("");
+  return `<div class="answer-figures">${figs}</div>`;
 }
 
 function getTabFromHash() {
@@ -172,7 +187,7 @@ function renderAnatomy() {
       <div class="q-body">
         <div class="answer-box ${revealed ? "" : "collapsed"}" data-answer-box>
           ${revealed ? "" : "Toca aquí o usa el botón · respuesta oculta"}
-          <div class="answer-content">${q.answerHtml}</div>
+          <div class="answer-content">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
         </div>
         <div class="card-actions">
           <button type="button" class="btn btn-reveal" data-reveal>${revealed ? "Ocultar" : "Mostrar respuesta"}</button>
@@ -222,12 +237,12 @@ function renderProtocol() {
       <div class="q-card-header">
         <span class="section-tag">Paso ${c.protocolNum}</span>
         <span class="q-num">${n}</span>
-        <h2 class="q-title">${fichaLine}${c.title}</h2>
+        <h2 class="q-title">${c.cardIcon ? `<span class="card-icon" aria-hidden="true">${c.cardIcon}</span> ` : ""}${fichaLine}${c.title}</h2>
         <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
       </div>
       <div class="hint-panel ${hint > 0 ? "visible" : ""}" data-hint-panel>
         ${hint >= 1 ? `<div class="hint-icons">${c.hintIcon}</div>` : ""}
-        ${hint >= 2 ? `<div class="hint-text"><span class="k">PISTA</span>${c.hintClue}</div>` : ""}
+        ${hint >= 2 ? `<div class="hint-text"><span class="k">NEMOTÉCNICA</span>${c.hintMnemonic || c.hintClue || ""}</div>` : ""}
       </div>
       <div class="q-body">
         <div class="ficha-box ${revealed ? "" : "collapsed"}" data-ficha-box>
