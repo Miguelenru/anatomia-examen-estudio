@@ -21,9 +21,9 @@ export const ANATOMY_QUESTIONS = [
     hintIcon: `<div class="hint-rows">
 <div class="hint-row">🏹 <span class="hint-sep">→</span> ⬅️|➡️ <span class="hint-sep">·</span> 💪🦵</div>
 <div class="hint-row">👑 <span class="hint-sep">→</span> 👤|🔙 <span class="hint-sep">·</span> 🦅↔️ <span class="hint-sep">·</span> 🧍↘️</div>
-<div class="hint-row">✂️➖ <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
+<div class="hint-row">👠👁️🧂 <span class="hint-sep">→</span> ⬆️/⬇️ <span class="hint-sep">·</span> 🔄🧭</div>
 </div>`,
-    hintText: `🏹 Flecha de perfil: divide lados, doblar/estirar adelante-atrás · 👑 Corona de frente: delante/detrás, abrir/cerrar y ladearte · ✂️ Corte por la cintura: arriba/abajo, girar sobre el eje`,
+    hintText: `🏹 Flecha de perfil: divide lados, doblar/estirar adelante-atrás · 👑 Corona de frente: delante/detrás, abrir/cerrar y ladearte · 👠👁️🧂 trans + ver + sal · corte por la cintura (arriba/abajo) · girar sobre el eje`,
   },
   {
     id: "a02",
