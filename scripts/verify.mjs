@@ -37,7 +37,18 @@ async function assertHintCycle(page, card, label) {
   if ((await hintText.count()) !== 0) throw new Error(`${label}: hint step 1 should hide text`);
 
   const lbl1 = (await hintBtn.innerText()).trim();
-  if (!lbl1.includes("Ver claves")) throw new Error(`${label}: expected Ver claves after step 1, got ${lbl1}`);
+  const isAnatomyFlash = (await card.locator(".flashcard-front").count()) === 1;
+  if (isAnatomyFlash) {
+    if (lbl1 !== "💡") throw new Error(`${label}: anatomy hint button must be icon-only, got "${lbl1}"`);
+    if ((await hintBtn.getAttribute("aria-label")) !== "Mostrar mnemotecnia") {
+      throw new Error(`${label}: expected mnemotecnia aria after step 1`);
+    }
+    if ((await hintBtn.getAttribute("class"))?.includes("is-hint-active") !== true) {
+      throw new Error(`${label}: hint button should show active state after step 1`);
+    }
+  } else if (!lbl1.includes("Ver claves")) {
+    throw new Error(`${label}: expected Ver claves after step 1, got ${lbl1}`);
+  }
 
   if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
     throw new Error(`${label}: hint click must not flip card`);
@@ -45,15 +56,33 @@ async function assertHintCycle(page, card, label) {
 
   await hintBtn.click();
   if ((await hintText.count()) !== 1) throw new Error(`${label}: hint step 2 text missing`);
-  const lbl2 = (await hintBtn.innerText()).trim();
-  if (!lbl2.includes("Ocultar")) throw new Error(`${label}: expected Ocultar after step 2, got ${lbl2}`);
+  if (isAnatomyFlash) {
+    if ((await hintBtn.innerText()).trim() !== "💡") {
+      throw new Error(`${label}: anatomy hint icon changed after step 2`);
+    }
+    if ((await hintBtn.getAttribute("aria-label")) !== "Ocultar pistas") {
+      throw new Error(`${label}: expected Ocultar pistas aria after step 2`);
+    }
+  } else {
+    const lbl2 = (await hintBtn.innerText()).trim();
+    if (!lbl2.includes("Ocultar")) throw new Error(`${label}: expected Ocultar after step 2, got ${lbl2}`);
+  }
 
   await hintBtn.click();
   if ((await panel.getAttribute("class"))?.includes("visible")) {
     throw new Error(`${label}: hint step 3 should hide panel`);
   }
-  const lbl0 = (await hintBtn.innerText()).trim();
-  if (!lbl0.includes("Ver iconos")) throw new Error(`${label}: expected Ver iconos after reset, got ${lbl0}`);
+  if (isAnatomyFlash) {
+    if ((await hintBtn.getAttribute("aria-label")) !== "Mostrar iconos de pista") {
+      throw new Error(`${label}: expected reset aria after hint step 3`);
+    }
+    if ((await hintBtn.getAttribute("class"))?.includes("is-hint-active")) {
+      throw new Error(`${label}: hint active state should clear after step 3`);
+    }
+  } else {
+    const lbl0 = (await hintBtn.innerText()).trim();
+    if (!lbl0.includes("Ver iconos")) throw new Error(`${label}: expected Ver iconos after reset, got ${lbl0}`);
+  }
 
   if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
     throw new Error(`${label}: hint cycle must leave card on front`);
@@ -77,6 +106,53 @@ async function assertAnatomyFlip(card, label) {
   await card.page().waitForTimeout(400);
   if (await card.evaluate((el) => el.classList.contains("is-flipped"))) {
     throw new Error(`${label}: flip back to front failed`);
+  }
+}
+
+async function assertUniformDeckHeights(page, label) {
+  const ok = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
+    if (cards.length < 2) return true;
+    const scenes = cards.map((c) => c.querySelector(".flashcard-scene"));
+  const byRow = new Map();
+    for (let i = 0; i < cards.length; i++) {
+      const top = Math.round(cards[i].getBoundingClientRect().top);
+      let key = top;
+      for (const k of byRow.keys()) {
+        if (Math.abs(k - top) <= 4) {
+          key = k;
+          break;
+        }
+      }
+      if (!byRow.has(key)) byRow.set(key, []);
+      byRow.get(key).push(scenes[i].getBoundingClientRect().height);
+    }
+    for (const heights of byRow.values()) {
+      if (heights.length < 2) continue;
+      const spread = Math.max(...heights) - Math.min(...heights);
+      if (spread > 2) return false;
+    }
+    return true;
+  });
+  if (!ok) throw new Error(`${label}: flashcards in the same row differ in height by more than 2px`);
+}
+
+async function assertHeaderButtonsInBounds(page, label) {
+  const overflow = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#anatomy-card-list .flashcard")];
+    let issues = 0;
+    for (const card of cards) {
+      const scene = card.querySelector(".flashcard-scene");
+      if (!scene) continue;
+      const right = scene.getBoundingClientRect().right;
+      for (const btn of card.querySelectorAll(".fc-header-actions .fc-icon-btn")) {
+        if (btn.getBoundingClientRect().right > right + 1) issues++;
+      }
+    }
+    return issues;
+  });
+  if (overflow > 0) {
+    throw new Error(`${label}: ${overflow} header icon button(s) overflow the card's right edge`);
   }
 }
 
@@ -110,6 +186,12 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
     throw new Error(`${label}: expected ${expectColsMin}-${expectColsMax} columns in deck, got ${cols}`);
   }
   results.push(`${label} deck grid: ${cols} column(s) visible in first row`);
+
+  await assertUniformDeckHeights(page, label);
+  results.push(`${label} uniform flashcard heights OK`);
+
+  await assertHeaderButtonsInBounds(page, label);
+  results.push(`${label} header icon buttons in bounds OK`);
 
   const mainWidth = await page.evaluate(() => document.querySelector("#panel-anatomia main")?.getBoundingClientRect().width);
   if (label.startsWith("desktop") && mainWidth < 900) {
@@ -291,7 +373,7 @@ async function run() {
     viewport: { width: 1280, height: 800 },
     expectColsMin: 3,
     expectColsMax: 4,
-    diagramMaxH: 162,
+    diagramMaxH: 145,
     results,
     consoleErrors,
   });
@@ -301,7 +383,7 @@ async function run() {
     viewport: { width: 1440, height: 900 },
     expectColsMin: 4,
     expectColsMax: 4,
-    diagramMaxH: 162,
+    diagramMaxH: 145,
     results,
     consoleErrors,
   });
@@ -311,7 +393,7 @@ async function run() {
     viewport: { width: 390, height: 844 },
     expectColsMin: 1,
     expectColsMax: 1,
-    diagramMaxH: 162,
+    diagramMaxH: 145,
     results,
     consoleErrors,
   });
