@@ -84,7 +84,7 @@ function anatomyFiguresHtml(questionId) {
   const figs = images
     .map(
       (img) => `<figure class="answer-figure">
-        <img src="${img.src}" alt="${img.alt}" decoding="async" width="800" height="600" />
+        <img class="study-diagram" src="${img.src}" alt="${img.alt}" decoding="async" loading="eager" title="Pulsa para ampliar" />
         ${img.caption ? `<figcaption>${img.caption}</figcaption>` : ""}
       </figure>`
     )
@@ -108,7 +108,13 @@ function setTab(tab) {
   render();
 }
 
-function hintCycle(levels, id, bucket) {
+const HINT_BTN_LABELS = ["💡 Ver iconos", "💡 Ver claves", "💡 Ocultar pistas"];
+
+function hintBtnLabel(level) {
+  return HINT_BTN_LABELS[Math.min(Math.max(level, 0), 2)] ?? HINT_BTN_LABELS[0];
+}
+
+function hintCycle(_maxLevel, id, bucket) {
   const cur = bucket.hintLevel[id] || 0;
   const next = cur >= 2 ? 0 : cur + 1;
   bucket.hintLevel[id] = next;
@@ -168,32 +174,46 @@ function renderAnatomy() {
     const hint = state.anatomy.hintLevel[id] || 0;
     const showHint = state.anatomy.showAllSymbols ? Math.max(hint, 1) : hint;
 
+    const flipped = revealed;
+    const masteryBtns = `<div class="mastery-btns">
+            <button type="button" class="btn ${mastery === "known" ? "known" : ""}" data-mastery="known">✅ Lo sé</button>
+            <button type="button" class="btn ${mastery === "review" ? "review" : ""}" data-mastery="review">🔁 Repasar</button>
+          </div>`;
+
     const card = document.createElement("article");
-    card.className = "q-card";
+    card.className = `q-card flashcard${flipped ? " is-flipped" : ""}`;
     card.dataset.id = id;
     if (mastery) card.dataset.mastery = mastery;
 
     card.innerHTML = `
-      <div class="q-card-header">
-        <span class="section-tag">${sectionLabel(q.section)}</span>
-        <span class="q-num">${n}</span>
-        <h2 class="q-title">${q.title}</h2>
-        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
-      </div>
-      <div class="hint-panel ${showHint > 0 ? "visible" : ""}" data-hint-panel>
-        ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
-        ${showHint >= 2 ? `<div class="hint-text"><span class="k">TRUCO</span>${q.hintText}</div>` : ""}
-      </div>
-      <div class="q-body">
-        <div class="answer-box ${revealed ? "" : "collapsed"}" data-answer-box>
-          ${revealed ? "" : "Toca aquí o usa el botón · respuesta oculta"}
-          <div class="answer-content">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
-        </div>
-        <div class="card-actions">
-          <button type="button" class="btn btn-reveal" data-reveal>${revealed ? "Ocultar" : "Mostrar respuesta"}</button>
-          <div class="mastery-btns">
-            <button type="button" class="btn ${mastery === "known" ? "known" : ""}" data-mastery="known">✅ Lo sé</button>
-            <button type="button" class="btn ${mastery === "review" ? "review" : ""}" data-mastery="review">🔁 Repasar</button>
+      <div class="flashcard-scene">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="q-card-header">
+              <span class="section-tag">${sectionLabel(q.section)}</span>
+              <span class="q-num">${n}</span>
+              <h2 class="q-title">${q.title}</h2>
+              <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
+            </div>
+            <div class="hint-panel ${showHint > 0 ? "visible" : ""}" data-hint-panel>
+              ${showHint >= 1 ? `<div class="hint-icons">${q.hintIcon}</div>` : ""}
+              ${showHint >= 2 ? `<div class="hint-text"><span class="k">MNEMOTÉCNICA</span>${q.hintText}</div>` : ""}
+            </div>
+            <button type="button" class="flashcard-flip-zone" data-flip aria-expanded="${flipped ? "true" : "false"}">
+              <span class="flip-cue">Toca para dar la vuelta · ver respuesta</span>
+            </button>
+            <div class="card-actions card-actions-front">${masteryBtns}</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-back-head">
+              <span class="section-tag">${sectionLabel(q.section)}</span>
+              <h2 class="q-title q-title-back">${q.title}</h2>
+            </div>
+            <div class="answer-content flashcard-answer">${q.answerHtml}${anatomyFiguresHtml(id)}</div>
+            <button type="button" class="flashcard-flip-zone flashcard-flip-zone-back" data-flip aria-expanded="true">
+              <span class="flip-cue">Toca para volver · pregunta</span>
+            </button>
+            <div class="card-actions card-actions-back">${masteryBtns}</div>
           </div>
         </div>
       </div>`;
@@ -238,7 +258,7 @@ function renderProtocol() {
         <span class="section-tag">Paso ${c.protocolNum}</span>
         <span class="q-num">${n}</span>
         <h2 class="q-title">${c.cardIcon ? `<span class="card-icon" aria-hidden="true">${c.cardIcon}</span> ` : ""}${fichaLine}${c.title}</h2>
-        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>💡</button>
+        <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
       </div>
       <div class="hint-panel ${hint > 0 ? "visible" : ""}" data-hint-panel>
         ${hint >= 1 ? `<div class="hint-icons">${c.hintIcon}</div>` : ""}
@@ -352,13 +372,21 @@ function handleCardClick(e, kind) {
   const id = card.dataset.id;
   const bucket = kind === "anatomy" ? state.anatomy : state.protocol;
 
+  if (e.target.closest(".study-diagram")) {
+    e.stopPropagation();
+    e.target.closest(".answer-figure")?.classList.toggle("is-expanded");
+    return;
+  }
+
   if (e.target.closest("[data-hint]")) {
+    e.stopPropagation();
     hintCycle(3, id, bucket);
     render();
     return;
   }
 
   if (e.target.closest("[data-mastery]")) {
+    e.stopPropagation();
     const val = e.target.closest("[data-mastery]").dataset.mastery;
     bucket.mastery[id] = bucket.mastery[id] === val ? "" : val;
     saveMastery(kind);
@@ -366,11 +394,20 @@ function handleCardClick(e, kind) {
     return;
   }
 
-  if (e.target.closest("[data-reveal]") || e.target.closest("[data-answer-box]") || e.target.closest("[data-ficha-box]")) {
-    if (e.target.closest("[data-reveal]") || (kind === "anatomy" && e.target.closest(".answer-box.collapsed")) || (kind === "protocol" && e.target.closest(".ficha-box.collapsed"))) {
-      if (bucket.revealed.has(id)) bucket.revealed.delete(id);
-      else bucket.revealed.add(id);
-      render();
+  if (kind === "anatomy" && e.target.closest("[data-flip]")) {
+    if (bucket.revealed.has(id)) bucket.revealed.delete(id);
+    else bucket.revealed.add(id);
+    render();
+    return;
+  }
+
+  if (kind === "protocol") {
+    if (e.target.closest("[data-reveal]") || e.target.closest("[data-ficha-box]")) {
+      if (e.target.closest("[data-reveal]") || e.target.closest(".ficha-box.collapsed")) {
+        if (bucket.revealed.has(id)) bucket.revealed.delete(id);
+        else bucket.revealed.add(id);
+        render();
+      }
     }
   }
 }

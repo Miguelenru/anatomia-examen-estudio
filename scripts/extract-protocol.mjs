@@ -10,7 +10,7 @@ const html = fs.readFileSync(SRC, "utf8");
 const articles = [...html.matchAll(/<article class="card" id="(f\d+)">([\s\S]*?)<\/article>/g)];
 
 const SCHEME_COLORS = { SP: "#1f5fbf", EC: "#1e7a34", C: "#b5179e" };
-const SCHEME_SYMBOLS = { SP: "↑↓", EC: "🔄", C: "🔁" };
+const SCHEME_SYMBOLS = { SP: "↑↓ centro", EC: "🔄 costados", C: "🔁 en U" };
 
 function strip(s) {
   return s.replace(/\s+/g, " ").trim();
@@ -24,39 +24,39 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"');
 }
 
-function schemeSuffix(scheme) {
+function schemeRouteHtml(scheme) {
   if (scheme === "SP") {
-    return ` <span class="scheme-badge scheme-SP" style="background:${SCHEME_COLORS.SP}">SP</span> <span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`;
+    return `<span class="scheme-badge scheme-SP" style="background:${SCHEME_COLORS.SP}">SP</span> <span class="hint-sym">${SCHEME_SYMBOLS.SP}</span>`;
   }
   if (scheme === "EC") {
-    return ` <span class="scheme-badge scheme-EC" style="background:${SCHEME_COLORS.EC}">EC</span> <span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`;
+    return `<span class="scheme-badge scheme-EC" style="background:${SCHEME_COLORS.EC}">EC</span> <span class="hint-sym">${SCHEME_SYMBOLS.EC}</span>`;
   }
   if (scheme === "C") {
-    return ` <span class="scheme-badge scheme-C" style="background:${SCHEME_COLORS.C}">C</span> <span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`;
+    return `<span class="scheme-badge scheme-C" style="background:${SCHEME_COLORS.C}">C</span> <span class="hint-sym">${SCHEME_SYMBOLS.C}</span>`;
   }
-  return "";
+  return `<span class="hint-sym">🖐️ miembros</span>`;
 }
 
-/** Spanish icons + mnemonic from protocol-mnemonics-data; scheme badge appended. */
+/** Step 1: structured Manos + Ruta rows. Step 2: hintMnemonic from protocol-mnemonics-data. */
 function buildProtocolHints({ id, scheme, sideClass, sideText }) {
   const base = PROTOCOL_MNEMONICS_BY_ID[id];
-  if (!base) {
-    return {
-      cardIcon: "🖐️",
-      hintIcon: "🖐️" + schemeSuffix(scheme),
-      hintMnemonic: "Repasa la ruta y la postura de manos del diagrama.",
-    };
-  }
+  const fallback = {
+    cardIcon: "🖐️",
+    hintIcon: "🖐️",
+    hintMnemonic: "Repasa la ruta y la postura de manos del diagrama.",
+  };
+  const { cardIcon, hintIcon: handIcons, hintMnemonic } = base || fallback;
 
   const hasSideChange =
     sideClass === "yes" || (/cambio de lado/i.test(sideText) && !/sin cambio/i.test(sideText));
-  const sideSym = hasSideChange ? ' <span class="hint-sym">⟲</span>' : "";
+  const sideSym = hasSideChange ? '<span class="hint-sym" title="cambio de lado">↔️ lado</span>' : "";
 
-  return {
-    cardIcon: base.cardIcon,
-    hintIcon: base.hintIcon + schemeSuffix(scheme) + sideSym,
-    hintMnemonic: base.hintMnemonic,
-  };
+  const hintIcon = `<div class="hint-rows">
+<div class="hint-row"><span class="hint-lbl">Manos</span> ${handIcons}</div>
+<div class="hint-row"><span class="hint-lbl">Ruta</span> ${schemeRouteHtml(scheme)}${sideSym ? ` ${sideSym}` : ""}</div>
+</div>`;
+
+  return { cardIcon, hintIcon, hintMnemonic };
 }
 
 const cards = articles.map(([, id, inner], order) => {
