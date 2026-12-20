@@ -711,7 +711,11 @@ function handleCardClick(e, kind) {
     if (kind === "anatomy") {
       updateAnatomyCardMasteryUi(card, id);
       renderAnatomyProgress();
-      if (state.anatomy.reviewOnly && bucket.mastery[id] !== "review") {
+      const masteryNow = bucket.mastery[id] || "";
+      if (
+        (state.anatomy.reviewOnly && masteryNow !== "review") ||
+        (state.anatomy.hideKnown && (masteryNow === "known" || prev === "known"))
+      ) {
         renderAnatomy();
       }
     } else {
