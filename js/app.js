@@ -1,6 +1,7 @@
 import { ANATOMY_QUESTIONS, ANATOMY_SECTIONS } from "./anatomy-data.js";
 import { ANATOMY_ANSWER_IMAGES } from "./anatomy-images.js";
 import { anatomyAudio, THINK_PAUSE_SEC } from "./anatomy-audio.js";
+import { protocolAudio } from "./protocol-audio.js";
 import { PROTOCOL_CARDS } from "./protocol-data.js";
 import { initPomodoro } from "./pomodoro.js";
 
@@ -12,7 +13,10 @@ const STORAGE = {
   anatomyHideKnown: "anatomia-examen-hide-known",
   protocolHideKnown: "anatomia-protocolo-hide-known",
   anatomyAudioScope: "anatomia-examen-audio-scope",
+  protocolAudioScope: "anatomia-protocolo-audio-scope",
 };
+
+const PROTOCOL_CARD_IDS = new Set(PROTOCOL_CARDS.map((c) => c.id));
 
 const AUDIO_SCOPES = ["all", "review", "known"];
 
@@ -40,6 +44,7 @@ let state = {
     revealed: new Set(),
     hintLevel: {},
     mastery: loadJson(STORAGE.protocolMastery, {}),
+    audioScope: loadProtocolAudioScope(),
   },
 };
 
@@ -124,6 +129,15 @@ function loadAnatomyAudioScope() {
   return AUDIO_SCOPES.includes(v) ? v : "review";
 }
 
+function loadProtocolAudioScope() {
+  const v = localStorage.getItem(STORAGE.protocolAudioScope);
+  return AUDIO_SCOPES.includes(v) ? v : "review";
+}
+
+function saveProtocolAudioScope(scope) {
+  localStorage.setItem(STORAGE.protocolAudioScope, scope);
+}
+
 function saveAnatomyAudioScope(scope) {
   localStorage.setItem(STORAGE.anatomyAudioScope, scope);
 }
@@ -168,6 +182,67 @@ function getAnatomyAudioQueueIds() {
     if (anatomyMatchesAudioScope(id, scope)) ids.push(id);
   });
   return ids;
+}
+
+function protocolMatchesAudioScope(id, scope) {
+  if (!PROTOCOL_CARD_IDS.has(id)) return false;
+  const mastery = state.protocol.mastery[id] || "";
+  switch (scope) {
+    case "all":
+      return true;
+    case "review":
+      return mastery !== "known";
+    case "known":
+      return mastery === "known";
+    default: {
+      const unexpected = scope;
+      return unexpected;
+    }
+  }
+}
+
+function countProtocolInAudioScope(scope) {
+  let n = 0;
+  state.protocol.order.forEach((id) => {
+    if (protocolMatchesAudioScope(id, scope)) n++;
+  });
+  return n;
+}
+
+function getProtocolAudioQueueIds() {
+  const scope = state.protocol.audioScope;
+  const ids = [];
+  state.protocol.order.forEach((id) => {
+    if (protocolMatchesAudioScope(id, scope)) ids.push(id);
+  });
+  return ids;
+}
+
+function protocolAudioScopeEmptyMessage(scope) {
+  switch (scope) {
+    case "known":
+      return "No hay fichas en «Lo sé». Marca algunas con ✅ Lo sé.";
+    case "review":
+      return "No hay fichas para repasar. Marca algunas con 🔁 Repasar o quita «Lo sé».";
+    case "all":
+      return "No hay fichas en el protocolo.";
+    default: {
+      const unexpected = scope;
+      return unexpected;
+    }
+  }
+}
+
+function setProtocolAudioScope(scope, { stopPlayback = true } = {}) {
+  if (!AUDIO_SCOPES.includes(scope) || scope === state.protocol.audioScope) return;
+  state.protocol.audioScope = scope;
+  saveProtocolAudioScope(scope);
+  if (stopPlayback && protocolAudio.isProgressiveActive()) {
+    protocolAudio.stopProgressive();
+  }
+  protocolAudio.syncProgressiveCardIds(getProtocolAudioQueueIds());
+  updateProtocolAudioScopeUi();
+  updateProtocolAudioUi();
 }
 
 function audioScopeEmptyMessage(scope) {
@@ -399,6 +474,94 @@ function updateAnatomyAudioUi() {
   }
 }
 
+const protocolById = Object.fromEntries(PROTOCOL_CARDS.map((c) => [c.id, c]));
+
+function updateProtocolAudioScopeUi() {
+  const scope = state.protocol.audioScope;
+  const counts = { all: 0, review: 0, known: 0 };
+  for (const s of AUDIO_SCOPES) counts[s] = countProtocolInAudioScope(s);
+
+  document.querySelectorAll("[data-protocol-audio-scope-count]").forEach((el) => {
+    const key = el.dataset.protocolAudioScopeCount;
+    if (key && key in counts) el.textContent = `(${counts[key]})`;
+  });
+
+  document.querySelectorAll("[data-protocol-audio-scope]").forEach((btn) => {
+    if (!(btn instanceof HTMLButtonElement)) return;
+    const active = btn.dataset.protocolAudioScope === scope;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  const queueLen = counts[scope] ?? 0;
+  const emptyEl = document.getElementById("protocol-audio-scope-empty");
+  if (emptyEl) {
+    if (queueLen === 0) {
+      emptyEl.textContent = protocolAudioScopeEmptyMessage(scope);
+      emptyEl.hidden = false;
+    } else {
+      emptyEl.textContent = "";
+      emptyEl.hidden = true;
+    }
+  }
+
+  const disableTransport = queueLen === 0;
+  for (const id of ["protocol-audio-play-pause", "protocol-audio-prev", "protocol-audio-next"]) {
+    const el = document.getElementById(id);
+    if (el instanceof HTMLButtonElement) el.disabled = disableTransport;
+  }
+}
+
+function getProtocolAudioPlaybackRate() {
+  const raw = document.getElementById("protocol-audio-speed")?.value || "1";
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : 1;
+}
+
+function updateProtocolAudioUi() {
+  const highlight = protocolAudio.highlightCardId;
+  document.querySelectorAll("#protocol-card-list .q-card.protocol-card").forEach((card) => {
+    const id = card.dataset.id;
+    const playing = protocolAudio.isPlayingId(id);
+    card.classList.toggle("is-audio-active", highlight === id);
+    const btn = card.querySelector("[data-protocol-audio]");
+    if (!(btn instanceof HTMLButtonElement)) return;
+    btn.classList.toggle("is-playing", playing);
+    btn.textContent = playing ? "⏹" : "🔊";
+    btn.setAttribute(
+      "aria-label",
+      playing ? "Detener explicación de la manipulación" : "Escuchar explicación de la manipulación"
+    );
+    btn.title = playing ? "Detener explicación" : "Escuchar explicación";
+  });
+
+  const playBtn = document.getElementById("protocol-audio-play-pause");
+  if (playBtn) {
+    playBtn.textContent = protocolAudio.isProgressivePlaying() ? "⏸ Pausa" : "▶ Protocolo";
+    playBtn.setAttribute("aria-pressed", protocolAudio.isProgressivePlaying() ? "true" : "false");
+  }
+
+  const phaseEl = document.getElementById("protocol-audio-phase-label");
+  if (phaseEl) phaseEl.textContent = protocolAudio.phaseLabel();
+
+  const labelEl = document.getElementById("protocol-audio-card-label");
+  const p = protocolAudio.progressive;
+  if (labelEl) {
+    if (p && p.cardIds.length) {
+      const id = p.cardIds[p.index];
+      const c = protocolById[id];
+      const pos = p.index + 1;
+      const total = p.cardIds.length;
+      labelEl.textContent = c ? `${pos}/${total} · ${c.title}` : `${pos}/${total}`;
+    } else if (highlight) {
+      const c = protocolById[highlight];
+      labelEl.textContent = c?.title ?? "—";
+    } else {
+      labelEl.textContent = "—";
+    }
+  }
+}
+
 function anatomyFiguresHtml(questionId) {
   const images = ANATOMY_ANSWER_IMAGES[questionId];
   if (!images?.length) return "";
@@ -421,6 +584,9 @@ function getTabFromHash() {
 function setTab(tab) {
   if (tab !== TABS.anatomia && state.tab === TABS.anatomia) {
     anatomyAudio.stopAll();
+  }
+  if (tab !== TABS.espalda && state.tab === TABS.espalda) {
+    protocolAudio.stopAll();
   }
   state.tab = tab;
   location.hash = tab;
@@ -631,6 +797,7 @@ function renderProtocol() {
         <span class="section-tag">Paso ${c.protocolNum}</span>
         <span class="q-num">${n}</span>
         <h2 class="q-title">${c.cardIcon ? `<span class="card-icon" aria-hidden="true">${c.cardIcon}</span> ` : ""}${fichaLine}${c.title}</h2>
+        <button type="button" class="fc-icon-btn btn-audio-card btn-protocol-audio" data-protocol-audio aria-label="Escuchar explicación de la manipulación" title="Escuchar explicación">🔊</button>
         <button type="button" class="hint-btn" aria-label="Pista progresiva" data-hint>${hintBtnLabel(hint)}</button>
       </div>
       <div class="hint-panel ${hint > 0 ? "visible" : ""}" data-hint-panel>
@@ -668,6 +835,9 @@ function renderProtocol() {
     }
   }
   renderProtocolProgress();
+  protocolAudio.syncProgressiveCardIds(getProtocolAudioQueueIds());
+  updateProtocolAudioScopeUi();
+  updateProtocolAudioUi();
 }
 
 function render() {
@@ -768,6 +938,36 @@ function bindEvents() {
     anatomyAudio.setPlaybackRate(getAudioPlaybackRate());
   });
 
+  document.getElementById("protocol-audio-bar")?.addEventListener("click", (e) => {
+    const scopeBtn = e.target.closest("[data-protocol-audio-scope]");
+    if (scopeBtn instanceof HTMLButtonElement && scopeBtn.dataset.protocolAudioScope) {
+      setProtocolAudioScope(scopeBtn.dataset.protocolAudioScope);
+      return;
+    }
+
+    const t = e.target.closest("button");
+    if (!t || t.disabled) return;
+    const queue = getProtocolAudioQueueIds();
+    const rate = getProtocolAudioPlaybackRate();
+    protocolAudio.setPlaybackRate(rate);
+
+    if (t.id === "protocol-audio-play-pause") {
+      protocolAudio.toggleProgressivePlayback({ cardIds: queue, rate, startIndex: 0 });
+      updateProtocolAudioUi();
+      updateAnatomyAudioUi();
+    } else if (t.id === "protocol-audio-prev") {
+      protocolAudio.progressivePrev();
+      updateProtocolAudioUi();
+    } else if (t.id === "protocol-audio-next") {
+      protocolAudio.progressiveNext();
+      updateProtocolAudioUi();
+    }
+  });
+
+  document.getElementById("protocol-audio-speed")?.addEventListener("change", () => {
+    protocolAudio.setPlaybackRate(getProtocolAudioPlaybackRate());
+  });
+
   document.getElementById("protocol-toolbar")?.addEventListener("click", (e) => {
     const id = e.target.id;
     if (id === "btn-hide-all-p") {
@@ -819,6 +1019,16 @@ function handleCardClick(e, kind) {
     e.stopPropagation();
     const part = e.target.closest("[data-audio]").dataset.audio;
     anatomyAudio.toggleCardClip(id, part);
+    updateAnatomyAudioUi();
+    updateProtocolAudioUi();
+    return;
+  }
+
+  if (kind === "protocol" && e.target.closest("[data-protocol-audio]")) {
+    e.stopPropagation();
+    protocolAudio.toggleCard(id);
+    updateProtocolAudioUi();
+    updateAnatomyAudioUi();
     return;
   }
 
@@ -853,6 +1063,11 @@ function handleCardClick(e, kind) {
       }
     } else {
       renderProtocol();
+      if (kind === "protocol") {
+        protocolAudio.syncProgressiveCardIds(getProtocolAudioQueueIds());
+        updateProtocolAudioScopeUi();
+        updateProtocolAudioUi();
+      }
     }
     return;
   }
@@ -884,7 +1099,14 @@ function init() {
   sanitizeAnatomyPersistedState();
   loadSavedOrder();
   loadHideKnownPrefs();
-  anatomyAudio.onChange(updateAnatomyAudioUi);
+  anatomyAudio.onChange(() => {
+    updateAnatomyAudioUi();
+    updateProtocolAudioUi();
+  });
+  protocolAudio.onChange(() => {
+    updateProtocolAudioUi();
+    updateAnatomyAudioUi();
+  });
   bindEvents();
   initPomodoro();
   setTab(getTabFromHash());

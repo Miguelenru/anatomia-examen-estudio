@@ -1,3 +1,5 @@
+import { registerStudyAudioStopper, stopOtherStudyAudio } from "./audio-bus.js";
+
 const AUDIO_BASE = "assets/audio/anatomy/";
 
 export const THINK_PAUSE_SEC = { short: 3, medium: 6, long: 10 };
@@ -14,6 +16,8 @@ class AnatomyAudioManager {
     this._phaseTimer = null;
     this._soloHighlightId = null;
     this.listeners = new Set();
+    this._stopSelf = () => this.stopAll();
+    registerStudyAudioStopper(this._stopSelf);
 
     this.audio.addEventListener("ended", () => {
       if (this._progressive && !this._progressive.paused && this._waitingClipEnd) {
@@ -153,6 +157,7 @@ class AnatomyAudioManager {
       this._emit();
       return;
     }
+    stopOtherStudyAudio(this._stopSelf);
     this.stopProgressive();
     this._soloHighlightId = id;
     this.currentKey = key;
@@ -185,6 +190,7 @@ class AnatomyAudioManager {
       return;
     }
 
+    stopOtherStudyAudio(this._stopSelf);
     this._clearTimers();
     this.audio.pause();
     this._waitingClipEnd = false;
