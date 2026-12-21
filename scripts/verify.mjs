@@ -459,6 +459,86 @@ async function assertPomodoroBar(page, label) {
   if (overflow) throw new Error(`${label}: horizontal document overflow detected`);
 }
 
+async function assertAudioPlaybackScope(page, label) {
+  const pills = page.locator("#audio-scope-pills [data-audio-scope]");
+  if ((await pills.count()) !== 3) {
+    throw new Error(`${label}: expected 3 audio scope pills (Todo / Repasar / Lo sé)`);
+  }
+
+  const readCounts = () =>
+    page.evaluate(() => {
+      const out = {};
+      document.querySelectorAll("[data-audio-scope-count]").forEach((el) => {
+        const m = el.textContent.match(/\((\d+)\)/);
+        out[el.dataset.audioScopeCount] = m ? parseInt(m[1], 10) : -1;
+      });
+      return out;
+    });
+
+  let counts = await readCounts();
+  if (counts.all !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: Todo scope count expected (${EXPECTED_ANATOMY_CARDS}), got (${counts.all})`);
+  }
+  if (counts.known !== 0 || counts.review !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: fresh deck scope counts wrong: ${JSON.stringify(counts)}`);
+  }
+
+  await page.locator('[data-audio-scope="known"]').click();
+  await page.waitForTimeout(120);
+  if (!(await page.locator("#audio-play-pause").isDisabled())) {
+    throw new Error(`${label}: play must be disabled when Lo sé scope is empty`);
+  }
+  if ((await page.locator("#audio-scope-empty:not([hidden])").count()) !== 1) {
+    throw new Error(`${label}: empty-scope message should show for Lo sé with 0 cards`);
+  }
+
+  const first = page.locator("#anatomy-card-list .q-card.flashcard").first();
+  await first.locator('[data-mastery="known"]').click();
+  await page.waitForTimeout(180);
+  counts = await readCounts();
+  if (counts.known !== 1 || counts.all !== EXPECTED_ANATOMY_CARDS || counts.review !== EXPECTED_ANATOMY_CARDS - 1) {
+    throw new Error(`${label}: scope counts after marking Lo sé: ${JSON.stringify(counts)}`);
+  }
+  if (await page.locator("#audio-play-pause").isDisabled()) {
+    throw new Error(`${label}: play should enable when Lo sé has cards`);
+  }
+
+  await page.locator("#btn-hide-known-a").click();
+  await page.waitForTimeout(280);
+  const visibleCards = await page.locator("#anatomy-card-list .q-card.flashcard").count();
+  if (visibleCards !== EXPECTED_ANATOMY_CARDS - 1) {
+    throw new Error(`${label}: hide «Lo sé» should hide 1 card, visible=${visibleCards}`);
+  }
+  counts = await readCounts();
+  if (counts.all !== EXPECTED_ANATOMY_CARDS) {
+    throw new Error(`${label}: Todo audio scope must ignore Ocultar «Lo sé» (expected ${EXPECTED_ANATOMY_CARDS})`);
+  }
+
+  const barOverflow = await page.evaluate(() => {
+    const bar = document.getElementById("anatomy-audio-bar");
+    if (!bar) return true;
+    return bar.scrollWidth - bar.clientWidth > 2;
+  });
+  if (barOverflow) throw new Error(`${label}: anatomy audio bar horizontal overflow`);
+
+  await page.locator('[data-audio-scope="all"]').click();
+  await page.waitForTimeout(80);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+  await page.waitForTimeout(200);
+  if ((await page.locator('[data-audio-scope="all"][aria-pressed="true"]').count()) !== 1) {
+    throw new Error(`${label}: audio scope choice should persist in localStorage`);
+  }
+
+  await page.evaluate(() => {
+    localStorage.removeItem("anatomia-examen-mastery");
+    localStorage.removeItem("anatomia-examen-audio-scope");
+    localStorage.removeItem("anatomia-examen-hide-known");
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
+}
+
 async function countDeckColumns(page) {
   return page.evaluate(() => {
     const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
@@ -544,6 +624,11 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
     throw new Error(`${label}: audio toggle must not flip card`);
   }
   results.push(`${label} card audio no-flip OK`);
+
+  if (label === "desktop-1280" || label === "mobile-390") {
+    await assertAudioPlaybackScope(page, label);
+    results.push(`${label} audio scope Todo/Repasar/Lo sé + bar overflow OK`);
+  }
 
   const planosCard = page.locator('.q-card[data-id="a01"]');
   await planosCard.locator("[data-hint]").click();

@@ -96,6 +96,23 @@
       </div>
       <div class="anatomy-audio-bar" id="anatomy-audio-bar" aria-label="Repaso progresivo con audio">
         <div class="audio-bar-main">
+          <div
+            class="audio-scope-pills"
+            id="audio-scope-pills"
+            role="group"
+            aria-label="Qué tarjetas incluir en el repaso con audio"
+          >
+            <button type="button" class="pill audio-scope-pill" data-audio-scope="all" aria-pressed="false">
+              Todo <span class="audio-scope-n" data-audio-scope-count="all">(0)</span>
+            </button>
+            <button type="button" class="pill audio-scope-pill" data-audio-scope="review" aria-pressed="false">
+              Repasar <span class="audio-scope-n" data-audio-scope-count="review">(0)</span>
+            </button>
+            <button type="button" class="pill audio-scope-pill" data-audio-scope="known" aria-pressed="false">
+              Lo sé <span class="audio-scope-n" data-audio-scope-count="known">(0)</span>
+            </button>
+          </div>
+          <p class="audio-scope-empty" id="audio-scope-empty" hidden role="status"></p>
           <div class="audio-bar-transport">
             <button type="button" class="btn btn-audio-icon" id="audio-prev" title="Tarjeta anterior" aria-label="Tarjeta anterior">◀</button>
             <button type="button" class="btn btn-audio-play" id="audio-play-pause" aria-label="Iniciar o pausar repaso progresivo">▶ Repaso</button>
