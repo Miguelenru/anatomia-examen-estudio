@@ -120,12 +120,12 @@ export const ANATOMY_QUESTIONS = [
 </ul>
 <p>La charnela: vértebras que sirven de anclaje para unir una zona vertebral con otra. Sus apófisis articulares superiores son diferentes a las inferiores.</p>`,
     hintIcon: `<div class="hint-rows">
-<div class="hint-row">🧱 <span class="hint-sep">+</span> 🌈</div>
-<div class="hint-row">2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 2️⃣ <span class="hint-sep">·</span> 1️⃣</div>
-<div class="hint-row">🚪 <span class="hint-sep">·</span> ⬆️≠⬇️</div>
+<div class="hint-row">2️⃣ <span class="hint-sep">→</span> 🧍 <span class="hint-sep">+</span> 🏹🍑</div>
+<div class="hint-row">2×💨🍑 <span class="hint-sep">·</span> 2×🎨 <span class="hint-sep">·</span> 2×👠👁️🧂 <span class="hint-sep">·</span> 2×👅💣 <span class="hint-sep">·</span> 1×🌵</div>
+<div class="hint-row">🗣️👧 <span class="hint-sep">·</span> ⚓ <span class="hint-sep">·</span> ⬆️≠⬇️</div>
 </div>`,
     hintText:
-      "2 bloques: el cilindro delantero + el anillo trasero con 7 piezas (2 patas de apoyo, 2 alas laterales, 2 bisagras arriba/abajo, 2 placas traseras y 1 cresta central) + la «bisagra» que cambia de región",
+      "2 bloques: 🧍 figura delantera + 🏹🍑 flecha atrás · 5 piezas (2·2·2·2·1): 2× 💨🍑 pedo + culo · 2× 🎨 arte · 2× 👠👁️🧂 trans + ver + sal · 2× 👅💣 lame + mina · 1× 🌵 pincho · Tipo especial: 🗣️👧 charla + Nela (⚓ ancla entre zonas, ⬆️≠⬇️)",
   },
   {
     id: "a09",
