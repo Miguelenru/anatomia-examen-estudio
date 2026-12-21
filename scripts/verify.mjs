@@ -9,6 +9,8 @@ const BASE = process.env.BASE_URL || "http://127.0.0.1:8080";
 
 const EXPECTED_ANATOMY_CARDS = 24;
 const EXPECTED_ANATOMY_MP3 = 48;
+const EXPECTED_PROTOCOL_CARDS = 34;
+const MIN_MP3_BYTES = 512;
 
 function assertAudioAssets(results) {
   const audioDir = path.join(ROOT, "assets/audio/anatomy");
@@ -33,6 +35,26 @@ function assertAudioAssets(results) {
   }
   if (missing.length) throw new Error(`missing MP3 files: ${missing.join(", ")}`);
   results.push(`audio assets: ${EXPECTED_ANATOMY_MP3} MP3 + manifest.json OK`);
+}
+
+function assertProtocolAudioAssets(results) {
+  const audioDir = path.join(ROOT, "assets/audio/protocol");
+  const manifestPath = path.join(audioDir, "manifest.json");
+  if (!fs.existsSync(manifestPath)) throw new Error("missing assets/audio/protocol/manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const ids = Object.keys(manifest).sort();
+  if (ids.length !== EXPECTED_PROTOCOL_CARDS) {
+    throw new Error(`protocol manifest has ${ids.length} cards, expected ${EXPECTED_PROTOCOL_CARDS}`);
+  }
+  const missing = [];
+  for (const id of ids) {
+    const file = manifest[id]?.file ?? `${id}.mp3`;
+    const fp = path.join(audioDir, file);
+    if (!fs.existsSync(fp)) missing.push(file);
+    else if (fs.statSync(fp).size < MIN_MP3_BYTES) missing.push(`${file} (empty)`);
+  }
+  if (missing.length) throw new Error(`missing or empty protocol MP3: ${missing.join(", ")}`);
+  results.push(`protocol audio: ${EXPECTED_PROTOCOL_CARDS} MP3 + manifest.json OK`);
 }
 
 async function assertHintCycle(page, card, label) {
@@ -772,6 +794,74 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await assertHintCycle(page, pcards.first(), `${label} protocolo`);
 
+  const protocolAudioBtnCount = await page.locator("#protocol-card-list [data-protocol-audio]").count();
+  if (protocolAudioBtnCount !== EXPECTED_PROTOCOL_CARDS) {
+    throw new Error(
+      `${label}: expected ${EXPECTED_PROTOCOL_CARDS} protocol audio buttons, got ${protocolAudioBtnCount}`
+    );
+  }
+  results.push(`${label} protocolo: ${protocolAudioBtnCount} audio buttons`);
+
+  const protocolBar = page.locator("#protocol-audio-bar");
+  if ((await protocolBar.count()) !== 1) throw new Error(`${label}: protocol progressive audio bar missing`);
+
+  const firstProtocol = pcards.first();
+  await firstProtocol.locator("[data-protocol-audio]").click();
+  await page.waitForTimeout(200);
+  if ((await firstProtocol.locator("[data-protocol-audio].is-playing").count()) !== 1) {
+    throw new Error(`${label}: protocol audio button should show playing state`);
+  }
+  const stopLabel = await firstProtocol.locator("[data-protocol-audio]").getAttribute("aria-label");
+  if (!stopLabel || !stopLabel.toLowerCase().includes("detener")) {
+    throw new Error(`${label}: playing protocol audio should use Detener aria-label`);
+  }
+  await firstProtocol.locator("[data-protocol-audio]").click();
+  await page.waitForTimeout(150);
+  if ((await firstProtocol.locator("[data-protocol-audio].is-playing").count()) !== 0) {
+    throw new Error(`${label}: second protocol audio click should stop`);
+  }
+
+  if (label === "desktop-1280" || label === "mobile-390") {
+    const barOverflow = await page.evaluate(() => {
+      const bar = document.getElementById("protocol-audio-bar");
+      const main = document.querySelector("#panel-espalda main");
+      if (!bar || !main) return true;
+      return bar.scrollWidth > bar.clientWidth + 2 || main.scrollWidth > main.clientWidth + 2;
+    });
+    if (barOverflow) throw new Error(`${label}: protocol audio bar or main horizontal overflow`);
+    results.push(`${label} protocol audio bar overflow OK`);
+
+    await page.locator("#tab-anatomia").click();
+    await page.waitForTimeout(150);
+    const anatomyCard = page.locator("#anatomy-card-list .q-card.flashcard").first();
+    await anatomyCard.locator("[data-audio='q']").click();
+    await page.waitForTimeout(200);
+    await page.locator("#tab-espalda").click();
+    await page.waitForTimeout(150);
+    await page.locator("#protocol-card-list .q-card").first().waitFor();
+    const anatomyStillPlaying = await page.evaluate(
+      () => !document.querySelector("#anatomy-card-list [data-audio].is-playing")
+    );
+    if (!anatomyStillPlaying) {
+      throw new Error(`${label}: protocol tab should not leave anatomía audio playing after mutual exclusion`);
+    }
+    await page.locator("#protocol-card-list .q-card").first().locator("[data-protocol-audio]").click();
+    await page.waitForTimeout(200);
+    await page.locator("#tab-anatomia").click();
+    await page.waitForTimeout(150);
+    const protocolStillPlaying = await page.evaluate(() => {
+      const btn = document.querySelector("#protocol-card-list [data-protocol-audio].is-playing");
+      return !btn;
+    });
+    if (!protocolStillPlaying) {
+      throw new Error(`${label}: anatomía tab should stop protocol audio (mutual exclusion)`);
+    }
+    results.push(`${label} protocol ↔ anatomía audio exclusion OK`);
+    await page.locator("#tab-espalda").click();
+    await page.waitForTimeout(100);
+    await page.locator("#protocol-card-list .q-card").first().waitFor();
+  }
+
   const brokenImages = await page.evaluate(() => {
     const imgs = [...document.querySelectorAll("img")];
     return imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src);
@@ -795,6 +885,7 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 async function run() {
   const results = [];
   assertAudioAssets(results);
+  assertProtocolAudioAssets(results);
   const browser = await chromium.launch();
   const consoleErrors = [];
 
