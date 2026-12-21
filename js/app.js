@@ -11,7 +11,10 @@ const STORAGE = {
   protocolOrder: "anatomia-protocolo-order",
   anatomyHideKnown: "anatomia-examen-hide-known",
   protocolHideKnown: "anatomia-protocolo-hide-known",
+  anatomyAudioScope: "anatomia-examen-audio-scope",
 };
+
+const AUDIO_SCOPES = ["all", "review", "known"];
 
 const TABS = { anatomia: "anatomia", espalda: "espalda" };
 
@@ -28,6 +31,7 @@ let state = {
     revealed: new Set(),
     hintLevel: {},
     mastery: loadJson(STORAGE.anatomyMastery, {}),
+    audioScope: loadAnatomyAudioScope(),
   },
   protocol: {
     reviewOnly: false,
@@ -113,6 +117,124 @@ function shuffle(arr) {
 
 function sectionLabel(id) {
   return ANATOMY_SECTIONS.find((s) => s.id === id)?.label ?? id;
+}
+
+function loadAnatomyAudioScope() {
+  const v = localStorage.getItem(STORAGE.anatomyAudioScope);
+  return AUDIO_SCOPES.includes(v) ? v : "review";
+}
+
+function saveAnatomyAudioScope(scope) {
+  localStorage.setItem(STORAGE.anatomyAudioScope, scope);
+}
+
+function anatomyMatchesSectionFilter(id) {
+  const q = anatomyById[id];
+  if (!q) return false;
+  if (state.anatomy.sectionFilter !== "all" && q.section !== state.anatomy.sectionFilter) return false;
+  return true;
+}
+
+function anatomyMatchesAudioScope(id, scope) {
+  if (!anatomyMatchesSectionFilter(id)) return false;
+  const mastery = state.anatomy.mastery[id] || "";
+  switch (scope) {
+    case "all":
+      return true;
+    case "review":
+      return mastery !== "known";
+    case "known":
+      return mastery === "known";
+    default: {
+      const unexpected = scope;
+      return unexpected;
+    }
+  }
+}
+
+function countAnatomyInAudioScope(scope) {
+  let n = 0;
+  state.anatomy.order.forEach((id) => {
+    if (anatomyMatchesAudioScope(id, scope)) n++;
+  });
+  return n;
+}
+
+/** Card ids for progressive audio (section + Todo / Repasar / Lo sé), independent of Ocultar «Lo sé». */
+function getAnatomyAudioQueueIds() {
+  const scope = state.anatomy.audioScope;
+  const ids = [];
+  state.anatomy.order.forEach((id) => {
+    if (anatomyMatchesAudioScope(id, scope)) ids.push(id);
+  });
+  return ids;
+}
+
+function audioScopeEmptyMessage(scope) {
+  const section =
+    state.anatomy.sectionFilter === "all"
+      ? "esta vista"
+      : `«${sectionLabel(state.anatomy.sectionFilter)}»`;
+  switch (scope) {
+    case "known":
+      return `No hay tarjetas en «Lo sé» en ${section}.`;
+    case "review":
+      return `No hay tarjetas para repasar en ${section}. Marca algunas como «Repasar» o quita «Lo sé».`;
+    case "all":
+      return `No hay tarjetas en ${section}.`;
+    default: {
+      const unexpected = scope;
+      return unexpected;
+    }
+  }
+}
+
+function setAnatomyAudioScope(scope, { stopPlayback = true } = {}) {
+  if (!AUDIO_SCOPES.includes(scope) || scope === state.anatomy.audioScope) return;
+  state.anatomy.audioScope = scope;
+  saveAnatomyAudioScope(scope);
+  if (stopPlayback && anatomyAudio.isProgressiveActive()) {
+    anatomyAudio.stopProgressive();
+  }
+  anatomyAudio.syncProgressiveCardIds(getAnatomyAudioQueueIds());
+  updateAnatomyAudioScopeUi();
+  updateAnatomyAudioUi();
+}
+
+function updateAnatomyAudioScopeUi() {
+  const scope = state.anatomy.audioScope;
+  const counts = { all: 0, review: 0, known: 0 };
+  for (const s of AUDIO_SCOPES) counts[s] = countAnatomyInAudioScope(s);
+
+  document.querySelectorAll("[data-audio-scope-count]").forEach((el) => {
+    const key = el.dataset.audioScopeCount;
+    if (key && key in counts) el.textContent = `(${counts[key]})`;
+  });
+
+  document.querySelectorAll("[data-audio-scope]").forEach((btn) => {
+    if (!(btn instanceof HTMLButtonElement)) return;
+    const active = btn.dataset.audioScope === scope;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  const queueLen = counts[scope] ?? 0;
+  const emptyEl = document.getElementById("audio-scope-empty");
+  if (emptyEl) {
+    if (queueLen === 0) {
+      emptyEl.textContent = audioScopeEmptyMessage(scope);
+      emptyEl.hidden = false;
+    } else {
+      emptyEl.textContent = "";
+      emptyEl.hidden = true;
+    }
+  }
+
+  const disableTransport = queueLen === 0;
+  for (const id of ["audio-play-pause", "audio-prev", "audio-next"]) {
+    const el = document.getElementById(id);
+    if (el instanceof HTMLButtonElement) el.disabled = disableTransport;
+  }
 }
 
 const anatomyById = Object.fromEntries(ANATOMY_QUESTIONS.map((q) => [q.id, q]));
@@ -470,8 +592,9 @@ function renderAnatomy() {
       root.innerHTML = `<p class="empty-state">No hay tarjetas con este filtro. Prueba «Todas» o desactiva «Solo repasar».</p>`;
     }
   }
-  anatomyAudio.syncProgressiveCardIds(getVisibleAnatomyIds());
+  anatomyAudio.syncProgressiveCardIds(getAnatomyAudioQueueIds());
   renderAnatomyProgress();
+  updateAnatomyAudioScopeUi();
   updateAnatomyAudioUi();
 }
 
@@ -611,15 +734,21 @@ function bindEvents() {
   });
 
   document.getElementById("anatomy-audio-bar")?.addEventListener("click", (e) => {
+    const scopeBtn = e.target.closest("[data-audio-scope]");
+    if (scopeBtn instanceof HTMLButtonElement && scopeBtn.dataset.audioScope) {
+      setAnatomyAudioScope(scopeBtn.dataset.audioScope);
+      return;
+    }
+
     const t = e.target.closest("button");
-    if (!t) return;
-    const visible = getVisibleAnatomyIds();
+    if (!t || t.disabled) return;
+    const queue = getAnatomyAudioQueueIds();
     const thinkSec = getThinkPauseSec();
     const rate = getAudioPlaybackRate();
     anatomyAudio.setPlaybackRate(rate);
 
     if (t.id === "audio-play-pause") {
-      anatomyAudio.toggleProgressivePlayback({ cardIds: visible, thinkSec, rate, startIndex: 0 });
+      anatomyAudio.toggleProgressivePlayback({ cardIds: queue, thinkSec, rate, startIndex: 0 });
       updateAnatomyAudioUi();
     } else if (t.id === "audio-prev") {
       anatomyAudio.progressivePrev();
@@ -712,6 +841,9 @@ function handleCardClick(e, kind) {
     if (kind === "anatomy") {
       updateAnatomyCardMasteryUi(card, id);
       renderAnatomyProgress();
+      anatomyAudio.syncProgressiveCardIds(getAnatomyAudioQueueIds());
+      updateAnatomyAudioScopeUi();
+      updateAnatomyAudioUi();
       const masteryNow = bucket.mastery[id] || "";
       if (
         (state.anatomy.reviewOnly && masteryNow !== "review") ||

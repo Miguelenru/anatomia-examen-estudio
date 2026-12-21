@@ -1010,6 +1010,36 @@ main {
   padding: 0.55rem clamp(0.75rem, 2vw, 1.25rem);
   max-width: 85rem;
   margin: 0 auto;
+  overflow-x: hidden;
+}
+
+.audio-scope-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.audio-scope-pill {
+  font-size: 0.7rem;
+  padding: 0.28rem 0.55rem;
+  white-space: nowrap;
+}
+
+.audio-scope-pill .audio-scope-n {
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.audio-scope-empty {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
 }
 
 .audio-bar-main {
@@ -1050,6 +1080,12 @@ main {
 .btn-audio-play[aria-pressed="true"] {
   background: var(--red);
   border-color: var(--red);
+}
+
+.btn-audio-play:disabled,
+.btn-audio-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .audio-bar-status {
@@ -1118,6 +1154,30 @@ main {
   width: 0%;
   background: linear-gradient(90deg, var(--review), #e8a317);
   transition: width 0.08s linear;
+}
+
+@media (max-width: 559px) {
+  .audio-scope-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.3rem;
+  }
+
+  .audio-scope-pill {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    font-size: 0.62rem;
+    padding: 0.32rem 0.25rem;
+  }
+
+  .audio-bar-status,
+  .audio-bar-options {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 @media (max-width: 480px) {
