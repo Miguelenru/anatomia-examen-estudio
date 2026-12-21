@@ -435,6 +435,30 @@ async function assertHideKnownMastery(page, label) {
   await page.locator("#anatomy-card-list .q-card.flashcard").first().waitFor();
 }
 
+async function assertPomodoroBar(page, label) {
+  const bar = page.locator("#pomodoro-bar");
+  if ((await bar.count()) !== 1) throw new Error(`${label}: pomodoro bar missing`);
+  const play = page.locator("#pomodoro-play");
+  if ((await play.innerText()).trim() !== "Iniciar") {
+    throw new Error(`${label}: pomodoro play button should say Iniciar by default`);
+  }
+  await play.click();
+  await page.waitForTimeout(150);
+  if ((await play.innerText()).trim() !== "Pausar") {
+    throw new Error(`${label}: pomodoro should switch to Pausar when running`);
+  }
+  await play.click();
+  await page.waitForTimeout(100);
+
+  const overflow = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const body = document.body;
+    const maxW = Math.max(doc.scrollWidth, body.scrollWidth);
+    return maxW - window.innerWidth > 2;
+  });
+  if (overflow) throw new Error(`${label}: horizontal document overflow detected`);
+}
+
 async function countDeckColumns(page) {
   return page.evaluate(() => {
     const cards = [...document.querySelectorAll("#anatomy-card-list .q-card.flashcard:not(.hidden-filter)")];
@@ -453,12 +477,15 @@ async function runViewport(browser, { label, viewport, expectColsMin, expectCols
 
   await page.goto(`${BASE}/#anatomia`, { waitUntil: "domcontentloaded" });
 
+  await assertPomodoroBar(page, label);
+
   const cards = page.locator("#anatomy-card-list .q-card.flashcard");
   await cards.first().waitFor();
   const countA = await cards.count();
   if (countA !== EXPECTED_ANATOMY_CARDS) {
     throw new Error(`${label}: expected ${EXPECTED_ANATOMY_CARDS} anatomy flashcards, got ${countA}`);
   }
+  results.push(`${label} pomodoro bar + no horizontal overflow OK`);
   results.push(`${label} anatomía: ${countA} flashcards`);
 
   const cols = await countDeckColumns(page);

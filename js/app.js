@@ -2,6 +2,7 @@ import { ANATOMY_QUESTIONS, ANATOMY_SECTIONS } from "./anatomy-data.js";
 import { ANATOMY_ANSWER_IMAGES } from "./anatomy-images.js";
 import { anatomyAudio, THINK_PAUSE_SEC } from "./anatomy-audio.js";
 import { PROTOCOL_CARDS } from "./protocol-data.js";
+import { initPomodoro } from "./pomodoro.js";
 
 const STORAGE = {
   anatomyMastery: "anatomia-examen-mastery",
@@ -753,6 +754,7 @@ function init() {
   loadHideKnownPrefs();
   anatomyAudio.onChange(updateAnatomyAudioUi);
   bindEvents();
+  initPomodoro();
   setTab(getTabFromHash());
 }
 

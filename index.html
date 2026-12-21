@@ -44,6 +44,35 @@
           Protocolo de espalda
         </button>
       </nav>
+      <div class="pomodoro-bar" id="pomodoro-bar" data-mode="estudio" aria-label="Temporizador Pomodoro">
+        <div id="pomodoro-toast" class="pomodoro-toast" role="status" aria-live="polite" hidden></div>
+        <div class="pomodoro-row">
+          <div class="pomodoro-phase" role="group" aria-label="Fase">
+            <button type="button" class="pomodoro-mode-btn" id="pomodoro-mode-estudio" aria-pressed="true">Estudio</button>
+            <button type="button" class="pomodoro-mode-btn" id="pomodoro-mode-descanso" aria-pressed="false">Descanso</button>
+          </div>
+          <div class="pomodoro-clock" aria-live="off">
+            <span class="pomodoro-clock-icon" aria-hidden="true">🍅</span>
+            <span class="pomodoro-time" id="pomodoro-time">25:00</span>
+            <span class="pomodoro-phase-label" id="pomodoro-phase-label">Estudio</span>
+          </div>
+          <div class="pomodoro-presets" role="group" aria-label="Ritmos">
+            <button type="button" class="pomodoro-preset" data-preset="25/5" aria-pressed="true">25/5</button>
+            <button type="button" class="pomodoro-preset" data-preset="15/5" aria-pressed="false">15/5</button>
+            <button type="button" class="pomodoro-preset" data-preset="50/10" aria-pressed="false">50/10</button>
+          </div>
+          <div class="pomodoro-controls">
+            <button type="button" class="pomodoro-btn pomodoro-btn-primary" id="pomodoro-play">Iniciar</button>
+            <button type="button" class="pomodoro-btn" id="pomodoro-reset">Reiniciar</button>
+            <button type="button" class="pomodoro-btn pomodoro-btn-icon" id="pomodoro-mute" aria-pressed="false" title="Silenciar aviso sonoro">Silenciar</button>
+          </div>
+          <div class="pomodoro-stats" title="Pomodoros de estudio completados hoy">
+            <span class="pomodoro-stat-icon" aria-hidden="true">🍅</span>
+            <span class="pomodoro-count" id="pomodoro-count">0</span>
+            <button type="button" class="pomodoro-count-reset" id="pomodoro-count-reset" aria-label="Reiniciar contador de hoy">↺</button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <div id="panel-anatomia" class="tab-panel" role="tabpanel" aria-labelledby="tab-anatomia">
